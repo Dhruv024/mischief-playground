@@ -1,6 +1,23 @@
 # Mischief
 
-A hand-drawn browser playground with daily mini-games, doodle pets, custom avatars, and collectible stickers. Draw a creature, give it a face, and watch it wiggle.
+A hand-drawn interactive internet playground featuring rotating mini-games, living doodles, virtual pets, customizable avatars, collectible stickers, daily challenges, and unexpected surprises. Explore a playful world that changes from day to night, earn Ink, and discover what happens when you press DON'T CLICK.
+
+✨ Features
+- 🎮 Daily Playground — Six rotating games and creative activities every day.
+- 🎨 Doodle Alive — Draw anything and watch it come alive with animated facial expressions.
+- 🏎️ Beat Me — A cartoon-style 3D racing game with powerful boosts.
+- 🌩️ Don't Blink — Navigate an invisible maze through darkness and lightning.
+- 🐾 Virtual Pets — Adopt eight different pets, build friendships and decorate their rooms.
+- 👕 Avatar Creator — Customize characters with clothing, accessories and saved outfits.
+- 🛍️ Ink Shop — Earn and spend virtual currency on cosmetic items.
+- 🏆 Daily Challenges — 24 rotating challenges testing memory, reflexes and patience.
+- ⭐ Sticker Collection — Collect all 34 stickers to unlock a special reward.
+- 🌍 Dynamic Day & Night — Rotate an interactive Earth to change the world's time.
+- 🏝️ Mischief Island — Explore six unique character homes.
+- 🌪️ Chaos Mode — Break the rules of physics and unleash madness.
+- 🎡 Lucky Spin — Spin daily for surprise rewards.
+- 🥚 Easter Eggs — Hidden interactions, unexpected visitors and secret discoveries.
+
 
 ## Play
 
