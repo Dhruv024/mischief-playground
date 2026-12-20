@@ -1,3 +1,4 @@
+import {recordInk} from './economy'
 import {soundOut} from './sound'
 import React,{useState,useEffect} from 'react'
 import {Blob} from './pet'
@@ -134,7 +135,7 @@ export function Nook({w,home,change,open,phase,wardrobe}){
  const look=room.look.map((x,j)=>j===g?selected:x)
  function apply(){
  if(price>w.ink||selected===current)return
- change({ink:w.ink-price,room:{look,owned:owned?room.owned:[...room.owned,id]}})
+ change({ink:w.ink-price,...recordInk(w,-price,7,groups[g]+' · '+names[g][selected]),room:{look,owned:owned?room.owned:[...room.owned,id]}})
  preview(null)
  }
  return <div className="market wrap petNook">
