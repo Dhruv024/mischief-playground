@@ -5,7 +5,7 @@ export function Squiggle(){return <svg className="dcf-squiggle" viewBox="0 0 100
 export function Drop(){return <svg width="18" height="22" viewBox="0 0 20 24"><path d="M10 1Q9 4 3 12C-5 27 24 27 17 12Z"/><path d="M5 15q-1 3 2 4" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"/></svg>}
 export const rooms=['Bruno’s kitchen','Pip’s treehouse','Morel’s garden','Juno’s observatory','Boo’s attic','Patch’s boathouse']
 const paint=['#ff995f','#ffda48','#ff6960','#7cc9ff','#c0abff','#58c8ad']
-function Hut({i}){
+export function Hut({i}){
  return <svg viewBox="-73 -75 146 132" className="hut" stroke="#171614" strokeWidth="3" fill="white" strokeLinejoin="round" strokeLinecap="round">
  <ellipse cx="0" cy="43" rx="55" ry="6" fill="#291a1129" stroke="none"/>
  {i===1&&<><path fill="#f0ae69" d="M-16 43L-10 0H8L20 43Z"/><path fill="#9eda8a" d="M-45 0Q-83 -8 -55 -31Q-63 -60 -26 -54Q-1 -85 24 -54Q55 -67 53 -34Q84 -12 46 7Z"/></>}

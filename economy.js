@@ -18,7 +18,8 @@ export function packAvailable(w){
 }
 
 export function recordInk(w,amount,kind,label,fee=0){
- if(!(amount>0))return {}
+ // Keep a spin and its fee together, even on a non-Ink prize.
+ if(!Number.isFinite(amount)||(!amount&&!(fee>0)))return {}
  const rows=Array.isArray(w.inkHistory)?w.inkHistory:[]
  return {inkHistory:[[Date.now(),amount,kind,label,fee],...rows.slice(0,199)]}
 }
