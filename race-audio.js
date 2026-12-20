@@ -1,8 +1,9 @@
+import {soundOut} from './sound'
 export function ignition(){
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio)return
  const ctx=new Audio(),output=ctx.createGain(),limiter=ctx.createDynamicsCompressor()
- output.gain.value=.56;output.connect(limiter);limiter.connect(ctx.destination)
+ output.gain.value=.56;output.connect(limiter);limiter.connect(soundOut(ctx))
  const ramp=(param,n,t=.042)=>param.setTargetAtTime(n,ctx.currentTime,t)
  function voice(type,frequency,volume){
   const node=ctx.createOscillator(),gain=ctx.createGain()

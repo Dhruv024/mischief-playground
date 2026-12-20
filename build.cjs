@@ -5,6 +5,8 @@ const {buildSync} = require('esbuild')
 // Bundle all dependencies, including the race textures, into one portable file.
 const {outputFiles} = buildSync({
   entryPoints: ['main.jsx'],
+  // Bind the offline settings and drawing board only in the standalone build.
+  inject: ['./local-ui.jsx'],
   bundle: true,
   minify: true,
   loader: {'.webp': 'dataurl'},

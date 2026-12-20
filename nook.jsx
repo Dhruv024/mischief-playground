@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 import React,{useState,useEffect} from 'react'
 import {Blob} from './pet'
 import {Art} from './stickers'
@@ -72,7 +73,7 @@ function Scene({w,look,phase,change}){
    const t=audio.currentTime+.04+i*step,o=audio.createOscillator(),gain=audio.createGain()
    o.type='sine';o.frequency.value=hz
    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.045,t+.02);gain.gain.exponentialRampToValueAtTime(.0001,t+step*1.6)
-   o.connect(gain).connect(audio.destination);o.start(t);o.stop(t+step*1.7)
+   o.connect(gain).connect(soundOut(audio));o.start(t);o.stop(t+step*1.7)
   })
   const timer=setTimeout(()=>play(false),1000*step*(notes.length+1))
   return ()=>{clearTimeout(timer);audio?.close()}
