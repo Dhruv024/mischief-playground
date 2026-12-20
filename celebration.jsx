@@ -1,3 +1,4 @@
+import {hasSound} from './sound'
 import React,{useEffect} from 'react'
 import {recordInk} from './economy'
 import {store} from './store'
@@ -39,7 +40,7 @@ const letters={
  S:'M32 5C7 -10 -12 21 17 28C54 37 27 70 1 52'
 }
 function fanfare(){
- if(!window.AudioContext)return
+ if(!hasSound()||!window.AudioContext)return
  const ctx=new AudioContext()
  const play=(at,hz,duration,volume)=>{
   const osc=ctx.createOscillator(),gain=ctx.createGain()

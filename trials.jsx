@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 import {announceResult} from './result-banner'
 import {navigation} from './navigation'
 import {recordInk} from './economy'
@@ -59,7 +60,7 @@ function Prize({qty}){return <><Drop/> +{qty}</>}
 let audio
 function beep(n){
  try{audio??=new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
- o.frequency.value=[392,494,587,784,988,196][n];o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start();o.stop(t+.2)}catch{}
+ o.frequency.value=[392,494,587,784,988,196][n];o.connect(g);g.connect(soundOut(audio));g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start();o.stop(t+.2)}catch{}
 }
 function Board({id,finish,sound,timer,level}){
  const canvas=useRef()

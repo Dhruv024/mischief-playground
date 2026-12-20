@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 import {rainMP3,thunderWAV} from './storm-clips'
 let rain,thunder
 function decode(ctx,data){
@@ -20,7 +21,7 @@ export function stormAudio(){
  if(!Audio)return
  const ctx=new Audio(),master=ctx.createGain()
  master.gain.value=.65
- master.connect(ctx.destination)
+ master.connect(soundOut(ctx))
  rain??=decode(ctx,rainMP3).then(loopRain)
  thunder??=decode(ctx,thunderWAV)
  let closed=false,muted=false,clip,active

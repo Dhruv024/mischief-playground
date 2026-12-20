@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 import {makeSpider} from './spider'
 import React,{useEffect,useRef} from 'react'
 import {createPortal} from 'react-dom'
@@ -111,7 +112,7 @@ function drawTen(p,img,u,side,laugh){
  p.restore()
 }
 
-const visitKey='mischief-playground:v1:visits'
+const visitKey='mischief:automaticVisits'
 const visitors=[
  {id:'ronaldo',name:'Ronaldo',note:'With Messi',icon:<span aria-hidden="true">⚽</span>},
  {id:'spider',name:'Spiderman',note:'Rope drop',icon:<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round"><path d="M12 0v8M10 12L5 8 2 11M14 12l5-4 3 3M9 14H4l-2 3M15 14h5l2 3M10 16l-5 2-1 4M14 16l5 2 1 4"/><ellipse cx="12" cy="14" rx="5" ry="6" fill="#ff5148"/><path d="M10 13v1m4-1v1"/></svg>}
@@ -204,7 +205,7 @@ export default function Cameo(){
    for(const [i,offset] of [[0,t-.45],[1,u-.64]]){
     if(!sounds[i]&&clips[i]&&audio.state==='running'&&offset>=0&&offset<clips[i].duration){
      const source=sounds[i]=audio.createBufferSource()
-     source.buffer=clips[i];source.connect(audio.destination);source.start(0,offset)
+     source.buffer=clips[i];source.connect(soundOut(audio));source.start(0,offset)
     }
    }
    const step=clamp(u/.62)

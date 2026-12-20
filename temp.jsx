@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 import vacuumSound from './vacuum-sound'
 import {swallow} from './vacuum'
 import bigBurp from './burp'
@@ -15,7 +16,7 @@ function sound(){
   const t=ctx.currentTime+at,o=ctx.createOscillator(),g=ctx.createGain()
   o.type=type;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(end,t+len)
   g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+len)
-  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len)
+  o.connect(g).connect(soundOut(ctx));o.start(t);o.stop(t+len)
  }
  note(0,1150,125,.72,.09)
  note(.68,168,33,.64,.52,'triangle')
@@ -37,7 +38,7 @@ function sound(){
  air.buffer=ctx.createBuffer(1,raw.length/2,24000)
  const pcm=air.buffer.getChannelData(0)
  for(let i=0;i<pcm.length;i++)pcm[i]=((raw.charCodeAt(2*i)|raw.charCodeAt(2*i+1)<<8)<<16>>16)/32768
- air.connect(gain).connect(ctx.destination)
+ air.connect(gain).connect(soundOut(ctx))
  function pull(){
   const now=ctx.currentTime
   gain.gain.setValueAtTime(0,now)
@@ -53,7 +54,7 @@ function sound(){
    if(!buffer||ctx.state==='closed')return
    const source=ctx.createBufferSource(),level=ctx.createGain()
    level.gain.value=.78
-   source.buffer=buffer;source.connect(level).connect(ctx.destination)
+   source.buffer=buffer;source.connect(level).connect(soundOut(ctx))
    source.start(now+.25)
   })
   note(3.14,110,420,.23,.16);note(3.81,510,710,.23,.1)

@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 ﻿export function effects(){
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio)return
@@ -8,7 +9,7 @@
   osc.type=type;osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(to,t+len)
   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.005)
   gain.gain.exponentialRampToValueAtTime(.0001,t+len)
-  osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+len)
+  osc.connect(gain);gain.connect(soundOut(ctx));osc.start(t);osc.stop(t+len)
  }
  return {resume:()=>ctx.resume().catch(()=>{}),close:()=>ctx.close().catch(()=>{}),play(name,slots){
   if(name==='pull'){note(0,180,480,.28,.11,'triangle');note(.16,340,150,.16,.07)}

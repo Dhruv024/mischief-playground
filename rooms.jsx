@@ -1,8 +1,9 @@
+import {soundOut} from './sound'
 import React,{useState,useEffect,useRef} from 'react'
 import {DEFAULT_CREW as crew,DoodleIcon as Icon} from './doodle-crew-footer'
 let audio
 function chime(i){
- try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=[392,494,587,784][i];o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.start();o.stop(t+.36)}catch{}
+ try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=[392,494,587,784][i];o.connect(g);g.connect(soundOut(audio));g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.start();o.stop(t+.36)}catch{}
 }
 const intros=['Stack my lunch from the bottom up.','Listen, then tap the notes in order.','Water each sprout twice to grow mushrooms.','Connect the stars in number order.','Find me under one of the sheets!','Pick three stepping stones. Watch the tide!']
 const finished=['That belongs in a sandwich museum.','You speak fluent bird!','Three more fun guys for the garden.','A new constellation! I call it The Sock.','Eek! You found my hiding spot.','Dry paws all the way home.']

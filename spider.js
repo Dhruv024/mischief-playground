@@ -1,3 +1,4 @@
+import {soundOut} from './sound'
 import art from './spooderman-art'
 
 const ink='#100c12',red='#ef373b',blue='#1172b9'
@@ -26,7 +27,7 @@ function foley(ctx){
   gain.gain.setValueAtTime(0,t)
   gain.gain.linearRampToValueAtTime(volume,t+len*.34)
   gain.gain.exponentialRampToValueAtTime(.0001,t+len)
-  src.connect(filter);filter.connect(gain);gain.connect(ctx.destination)
+  src.connect(filter);filter.connect(gain);gain.connect(soundOut(ctx))
   src.start(t,Math.random()*(1-len),len);sources.push(src)
  }
  sweep(0,dropTime,3600,420,.28)
