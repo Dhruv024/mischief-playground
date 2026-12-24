@@ -1,6 +1,11 @@
+import './lens'
+import {GameDialog,useGameTime,touchGames} from './game-menu'
+import {Garden} from "./garden"
 import './mischief-hero'
 import Race,{RaceArt} from './race'
-import {GravityLab} from './gravity'
+import {Boathouse} from './boat'
+import {Kitchen} from './kitchen'
+import {GravityMachine} from './gravity'
 import {ResultBanner,announceResult} from './result-banner'
 import Impossible,{ButtonArt} from './impossible'
 import Blink,{BlinkArt} from './blink'
@@ -31,13 +36,9 @@ import React,{useState as state,useEffect as effect,useRef as ref} from 'react'
 import {createRoot} from 'react-dom/client'
 import Hero,{ART,DoodleIcon as Icon,DEFAULT_CREW as crew} from './doodle-crew-footer'
 // Keep a narrow browser or a touch-enabled laptop with a trackpad on desktop games.
-const touchGames = navigator.userAgentData?.mobile === true ||
- /Android|iPhone|iPad|iPod|Mobile|Silk\//i.test(navigator.userAgent) ||
- (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) ||
- (matchMedia('(pointer: coarse) and (hover: none)').matches && !matchMedia('(any-pointer: fine)').matches)
 // Slot 2 keeps the same sticker and progress on all devices.
-const games=['Don\u2019t Blink','Quick Draw!',touchGames?'Gravity Lab':'The Impossible Button','Snack Attack','Excuse Machine','Avatar Maker'], cats=['Games','Games',touchGames?'Toys':'Games','Games','Toys','Create'], colors=['#ffe58a','#ffb7aa','#afe0fa','#bceacc','#d8c6ff','#ffcdeb'], icons=['plane','bolt','sparkle','sandwich','flame','portrait','star','spiral','heart','cup'], hints=['Escape the invisible maze','Finish a reaction test',touchGames?'Drop five balls in Gravity Lab':'Catch the impossible button','Catch eight snacks','Make an excuse','Save an avatar','Meet all six friends','Find the swirl below','Tap the pink heart on the right','Win a challenge or all three cookie games in a day']
-const extraNames={23:'Beat Me',24:'Doodle Alive',25:'Gravity Lab',26:'Settings'}
+const games=['Don\u2019t Blink','Quick Draw!',touchGames?'Gravity Machine':'The Impossible Button','Snack Attack','Excuse Machine','Avatar Maker'], cats=['Games','Games','Games','Games','Toys','Create'], colors=['#ffe58a','#ffb7aa','#afe0fa','#bceacc','#d8c6ff','#ffcdeb'], icons=['plane','bolt','sparkle','sandwich','flame','portrait','star','spiral','heart','cup'], hints=['Escape the invisible maze','Finish a reaction test',touchGames?'Solve a Gravity Machine puzzle':'Catch the impossible button','Catch eight snacks','Make an excuse','Save an avatar','Meet all six friends','Find the swirl below','Tap the pink heart on the right','Win a challenge or all three cookie games in a day']
+const extraNames={23:'Beat Me',24:'Doodle Alive',25:'Gravity Machine',26:'Settings'}
 // Local calendar days, independent of the playground's pretend clock.
 function lineup(now){
  const date=new Date(now)
@@ -68,6 +69,9 @@ function lineup(now){
   const n=d===1?core.length-6:d===2?4:3+(Math.imul(d,2654435761)>>>31)
   cards=[...draw(core,n,d*37),...draw(island,6-n,d*73)]
  }
+ // Bring the upgraded machine into the phone rotation on release day.
+ // Swap the two game IDs consistently from then on so the queue still rests each card.
+ if(touchGames&&day>=5)cards=cards.map(i=>i===24?2:i===2?24:i)
  return shuffle(cards,day*23)
 }
 const isHouse=i=>i>=10&&i<=15
@@ -80,7 +84,7 @@ function Pal({i=0,w=85,friend=false}){
    if(!friend||i!==0)return
    const face=gaze.current
    function track(e){
-     if(document.documentElement.dataset.phase==="night")return
+     if(e.pointerType==="touch"||document.documentElement.dataset.phase==="night")return
      const m=face.getScreenCTM()
      if(!m)return
      const target=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse())
@@ -103,7 +107,7 @@ function GravityArt(){
   <path d="M81 138 Q99 10 131 77 T183 118 Q197 94 229 56 T276 119" strokeDasharray="3 9" strokeWidth="3"/>
   {[[118,62,33,'#ff8052'],[175,108,26,'#fff'],[218,46,22,'#ffdf48']].map(([x,y,r,fill],j)=>
    <g key={x} transform={`translate(${x} ${y}) rotate(${j*20-20})`}>
-    <circle r={r} fill={fill}/><path d="M-8 -4v3M8 -4v3M-6 6q6 9 12 0"/>
+    <g className="gravityBob" style={{animationDelay:-j*.28+'s'}}><circle r={r} fill={fill}/><path d="M-8 -4v3M8 -4v3M-6 6q6 9 12 0"/></g>
    </g>)}
  </g>
 }
@@ -116,20 +120,26 @@ const previewLooks=[
  [5,5,2,0,0,0,4,3,0,1,0,3]
 ]
 function AvatarArt(){
+ const frame=ref(null)
  const [index,show]=state(0)
  effect(()=>{
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   let timer
   function run(){
    clearInterval(timer)
-   if(!motion.matches)timer=setInterval(()=>show(n=>(n+1)%previewLooks.length),1000)
+   if(!motion.matches)timer=setInterval(()=>{
+    if(!document.hidden&&!document.querySelector('dialog[open]')&&visible)show(n=>(n+1)%previewLooks.length)
+   },1000)
   }
+  let visible=true
+  const observer=window.IntersectionObserver?new IntersectionObserver(([e])=>{visible=e.isIntersecting}):null
+  observer?.observe(frame.current)
   run()
   motion.addEventListener('change',run)
-  return ()=>{clearInterval(timer);motion.removeEventListener('change',run)}
+  return ()=>{observer?.disconnect();clearInterval(timer);motion.removeEventListener('change',run)}
  },[])
  return <>
-  <path d="M91 62V33q0-7 7-7h21m102 0h21q7 0 7 7v29M91 110v18q0 7 7 7h21m102 0h21q7 0 7-7v-18" strokeWidth="4"/>
+  <path ref={frame} d="M91 62V33q0-7 7-7h21m102 0h21q7 0 7 7v29M91 110v18q0 7 7 7h21m102 0h21q7 0 7-7v-18" strokeWidth="4"/>
   <g className="lookPop" key={index} data-look={index}>
    <svg x="110" y="9" width="120" height="153" viewBox="0 0 132 168" overflow="visible"><Figure value={previewLooks[index]}/></svg>
   </g>
@@ -164,27 +174,29 @@ function Draw({win}){
  return <><p>Sketch a creature, then give it a heartbeat.</p><svg ref={svg} viewBox="0 0 400 260" className="pad" onPointerDown={e=>{if(live)return;svg.current.setPointerCapture(e.pointerId);let p=point(e);set([...lines,{pen,p:[p,p]}])}} onPointerMove={e=>{if(!live&&svg.current.hasPointerCapture(e.pointerId)&&lines.length){let l=lines.at(-1);set([...lines.slice(0,-1),{...l,p:[...l.p,point(e)]}])}}}><g className={live?'dance':''}>{lines.map((l,i)=><polyline key={i} fill="none" stroke={l.pen} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" points={l.p.join(' ')}/>)}{live&&<g transform={'translate('+mid(0)+' '+mid(1)+')'}>{[-10,10].map(x=><g key={x}><circle cx={x} r="10" stroke="black" fill="white"/><circle cx={x+3} r="5"/></g>)}<path d="M-8 13q8 14 16 0" fill="none" strokeWidth="3" stroke="black"/></g>}</g></svg><div className="row">{['#111','#ff5431','#2286eb','#fa639e'].map(c=><button key={c} aria-label={'Ink '+c} className="dot" style={{background:c,borderColor:pen===c?'black':'white'}} onClick={()=>color(c)}/>)}<button onClick={()=>{set([]);play(false)}}>Clear</button><button className="pill dark" disabled={!lines.length} onClick={()=>{play(!live);win()}}>{live?'Edit':'Bring to life'}</button></div></>
 }
 function Fast({win,store}){
+ const playTime=useGameTime()
  const {get,save}=store
  let [s,set]=state('Start'),t=ref(),start=ref(),[best,record]=state(get('best',0))
- effect(()=>()=>clearTimeout(t.current),[])
- function hit(){if(s==='Wait…'){clearTimeout(t.current);set('Too soon! Retry');announceResult(false)}else if(s==='TAP!'){let n=Math.round(performance.now()-start.current);set(n+' ms · Retry');if(!best||best>n){record(n);save('best',n)}win(n)}else{set('Wait…');t.current=setTimeout(()=>{start.current=performance.now();set('TAP!')},1200+Math.random()*3000)}}
+ effect(()=>()=>playTime.cancel(t.current),[])
+ function hit(){if(s==='Wait…'){playTime.cancel(t.current);set('Too soon! Retry');announceResult(false)}else if(s==='TAP!'){let n=Math.round(playTime.now()-start.current);set(n+' ms · Retry');if(!best||best>n){record(n);save('best',n)}win(n)}else{set('Wait…');t.current=playTime.after(()=>{start.current=playTime.now();set('TAP!')},1200+Math.random()*3000)}}
  return <><p>Tap as soon as the paper turns green.</p><button className="pad big" style={{background:s==='TAP!'?'#95efa0':s==='Wait…'?colors[1]:colors[0]}} onClick={hit}>{s}</button><p>Personal best · {best?best+' ms':'—'}</p></>
 }
 function Snacks({win}){
+ const playTime=useGameTime()
  const [level,select]=state(null),[caught,count]=state(0),[point,move]=state([50,50])
  const [left,show]=state(0),deadline=ref(0)
  const active=level&&caught<8&&left>0
  function start(choice){
   select(choice);count(0);move([50,50]);show(choice.seconds)
-  deadline.current=performance.now()+choice.seconds*1000
+  deadline.current=playTime.now()+choice.seconds*1000
  }
  effect(()=>{
   if(!active)return
-  const id=setInterval(()=>{const n=Math.max(0,Math.ceil((deadline.current-performance.now())/1000));show(n);if(!n){clearInterval(id);announceResult(false)}},80)
+  const id=setInterval(()=>{const n=Math.max(0,Math.ceil((deadline.current-playTime.now())/1000));show(n);if(!n){clearInterval(id);announceResult(false)}},80)
   return ()=>clearInterval(id)
  },[active])
  function catchBurger(){
-  if(performance.now()>=deadline.current){show(0);announceResult(false);return}
+  if(playTime.now()>=deadline.current){show(0);announceResult(false);return}
   count(caught+1)
   if(caught===7){win(level.reward);return}
   move([12+Math.random()*76,17+Math.random()*66])
@@ -239,6 +251,7 @@ function HeaderActions({children}){
 function App(){
  const {get,save}=store
  const clock=useClock()
+
  const [phone,setPhone]=state(()=>matchMedia('(max-width: 600px)').matches)
  effect(()=>{
   const media=matchMedia('(max-width: 600px)')
@@ -332,11 +345,19 @@ function App(){
  effect(()=>{if(world.dailyInk?.day!==day)change({dailyInk:budget(day,world)})},[day])
  function note(s){clearTimeout(timer.current);say(s);timer.current=setTimeout(()=>say(''),2200)}
  function earn(i){if(!bag.includes(i))note('Sticker found! '+(bag.length===4?'Secret room unlocked':(bag.length+1)+' / 10'));collect(a=>[...new Set([...a,i])])}
- function win(reward){if(page<=3||[23,24,25].includes(page))announceResult(true);if(page<6)earn(page);pay(page===3?reward:2,{},['Amazing work!','Great reflexes!','Brilliant!','Nice catching!'][page]||'Nicely done!',page===3?'Snack Attack · '+({2:'Easy',5:'Medium',10:'Hard'})[reward]:extraNames[page]||games[page])}
+ function win(reward){if(page<=3||[23,24,25].includes(page))announceResult(true);if(page<6)earn(page);pay(page===3||page===25||page===2&&touchGames?reward:2,{},['Amazing work!','Great reflexes!','Brilliant!','Nice catching!'][page]||'Nicely done!',page===3?'Snack Attack · '+({2:'Easy',5:'Medium',10:'Hard'})[reward]:extraNames[page]||games[page])}
  function award(){save('day',day);if(!bag.includes(9))earn(9)}
  function hello(i){let a=[...new Set([...met,i])];meet(a);if(a.length===6)earn(6)}
  effect(()=>{save('met',met);save('bag',bag);let f=e=>hello(e.detail);window.addEventListener('meet',f);return()=>window.removeEventListener('meet',f)},[met,bag])
  effect(()=>{if(page!==null){dialog.current.showModal();document.body.style.overflow='hidden'}return()=>document.body.style.overflow=''},[page])
+ effect(()=>{
+  if(!('IntersectionObserver' in window))return
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries)entry.target.toggleAttribute('data-resting',!entry.isIntersecting)
+  },{rootMargin:'64px'})
+  for(const el of document.querySelectorAll('.hero,#crew,#play .card'))observer.observe(el)
+  return ()=>observer.disconnect()
+ },[filter,dailyCards])
  const playCard=i=>isHouse(i)?visit(i):open(i)
  let surprise=()=>playCard(dailyCards[Math.floor(Math.random()*dailyCards.length)]),go=id=>{if(id==='island'&&navigation.path!=='/island'){navigation.path='/island';return}if(id!=='island'&&navigation.path.startsWith("/")&&navigation.path!=="/"){navigation.path='/';setTimeout(()=>document.getElementById(id)?.scrollIntoView(),100);return}document.getElementById(id)?.scrollIntoView()},book=()=>{open(null);navigation.path='/stickers'},avatar=()=>{open(5)}
  const scene=React.useRef(null)
@@ -350,16 +371,18 @@ function App(){
  <div className="dock wrap">
 <button onClick={()=>go('island')}><Icon kind="plane" size={26}/>Explore island<Squiggle/></button>
 <button onClick={()=>setChaos(true)}><Icon kind="flame" size={24}/>Chaos Mode<Squiggle/></button><button onClick={()=>wardrobe()}><Hanger/>Wardrobe<Squiggle/></button><button className="cameoOptions" aria-haspopup="dialog" onClick={()=>open(22)}>Turn Off Ronaldo/Spiderman<Squiggle/></button><Temp scene={scene}/></div>
-<section className="wrap" id="play"><div className="sectionhead"><h2>Playground<em>✳</em></h2><div className="row tabs">{['All','Games','Create','Toys'].filter(k=>k==='All'||dailyCards.some(i=>(cats[i]||(i===24?'Create':i===25?'Toys':'Games'))===k)).map(k=><button key={k} aria-pressed={filter===k} onClick={()=>choose(k)}>{k}</button>)}</div></div>
- <div className="grid">{dailyCards.map(i=>{const g=isHouse(i)?rooms[i-10]:extraNames[i]||games[i];return (filter==='All'||(cats[i]||(i===24?'Create':i===25?'Toys':'Games'))===filter)&&<button key={g} className="card" onClick={()=>playCard(i)}><div style={{background:houseColors[i-10]||colors[i]||'#ffd39f'}}><Art i={i}/></div><span>{g}<b>↗</b></span></button>})}</div></section>
+<section className="wrap" id="play"><div className="sectionhead"><h2>Playground</h2><div className="row tabs">{['All','Games','Create','Toys'].filter(k=>k==='All'||dailyCards.some(i=>(cats[i]||(i===24?'Create':'Games'))===k)).map(k=><button key={k} aria-pressed={filter===k} onClick={()=>choose(k)}>{k}</button>)}</div></div>
+ <div className="grid">{dailyCards.map(i=>{const g=isHouse(i)?rooms[i-10]:extraNames[i]||games[i];return (filter==='All'||(cats[i]||(i===24?'Create':'Games'))===filter)&&<button key={g} className="card" onClick={()=>playCard(i)}><div style={{background:houseColors[i-10]||colors[i]||'#ffd39f'}}><Art i={i}/></div><span>{g}<b>↗</b></span></button>})}</div></section>
  <section className="wrap" id="crew"><div className="sectionhead"><h2>Meet the crew</h2><strong>{met.length}/6 met</strong></div><div className="friends">{crew.map(({name},i)=><button className={crew[i].kind} key={name} onClick={e=>{if(clock.phase==="night"){hello(i);return}const b=e.currentTarget;b.classList.remove("perform");void b.offsetWidth;b.classList.add("perform");clearTimeout(b.timeout);b.timeout=setTimeout(()=>b.classList.remove("perform"),2100);hello(i);talk(i)}}><Pal friend i={i} w={108}/>{name}</button>)}</div><p className={line<0?"crewHint":""} aria-live="polite">{clock.phase==='night'?'Shhh… the crew is dreaming.':line<0?'Hover or tap a friend to say hi.':crew[line].says+' — '+bios[line]}</p></section>
  </div>{island&&<div className="islandPage"><div className="wrap"><button className="pill" onClick={home}>← Back to playground</button></div><Island world={world} open={visit} bonus={bonus}/></div>}<footer id="foot" className="wrap"><button data-ink="yes" className="logo" onClick={home}>mischief ↑<Squiggle/></button><button data-ink="yes" onClick={()=>earn(7)} aria-label="Swirl"><Icon kind="spiral" size={36}/><Squiggle/></button><button data-ink="yes" onClick={()=>visitBoard("top")}>Leaderboard<Squiggle/></button><button data-ink="yes" onClick={()=>open(7)}>Daily challenges<Squiggle/></button><button data-ink="yes" onClick={()=>open(8)}>Secret room {bag.length<5?'· '+bag.length+'/5':'↗'}<Squiggle/></button></footer>
- {chaos&&<Chaos Art={Art} games={games} colors={colors} Pal={Pal} exit={()=>setChaos(false)}/>}{page!==null&&<dialog aria-label={page===26?'Settings':page===22?'Surprise visits':page===20?'Congratulations':undefined} className={page===26?'prefDialog':page===23?'raceDialog':page===2&&!touchGames?'impDialog':page===0?'blinkDialog':page===21?'spinDialog':page===20?'albumFinal':page===5?'avatarDialog':page===7?'trialDialog':''} ref={dialog} onCancel={()=>open(null)} onClick={e=>{if(e.target===dialog.current)open(null)}}><article><button aria-label="Close" className="close" onClick={()=>open(null)}>×</button><h2>{(extraNames[page]||[...games,'Sticker book','Daily Gauntlet','Secret room','Island',...rooms,'My doodle pet','Ink Shop','World clock','Cookie jar',null,'Lucky spin','Surprise visits'][page])}</h2>
- {page===23?<Race win={win}/>:page===24?<Draw win={win}/>:page===25||page===2&&touchGames?<GravityLab win={win}/>:page===22?<CameoSettings close={()=>open(null)}/>:page===21?<Wheel store={store} showPending={showPending} w={world} change={change} day={day}/>:page===20?<Celebration world={world} bag={bag} change={change}/>:page===19?<Jar award={award} key={day} w={world} day={day} change={change} open={open}/>:page===7?<Gauntlet key={day} day={day} w={world} change={change} award={award} Pal={Pal} open={open}/>:page===18?<Earth clock={clock}/>:page>=16?<Pet wardrobe={()=>wardrobe(true)} world={world} open={open} enterShop={()=>shopPage(true)} change={change} note={note}/>:page>=10?<Room key={page} i={page-10} paid={world.stamps.includes(page-10)} complete={complete} Pal={Pal} back={()=>{open(null);go('island')}}/>:page===0?<Blink win={win}/>:page===1?<Fast store={store} win={win}/>:page===2?<Impossible win={win}/>:page===3?<Snacks win={win}/>:page===4?<><Pal i={3} w={120}/><p>{exc||'Need a reason for being late?'}</p><button className="pill dark" onClick={()=>{let pick=a=>a[Math.floor(Math.random()*a.length)];make('Sorry, '+pick(['my sandwich','a tiny ghost','the moon','my left sock'])+pick([' challenged me to chess',' stole my knees',' needed a pep talk',' became sentient'])+pick([' on the bus.',' during breakfast.',' in a parallel universe.',' again.']));win()}}>Invent an excuse</button></>:page===5?<Studio wardrobe={()=>wardrobe()} initial={av} look={world.avatarLook} save={(v,look)=>{change({avatarLook:look});put(v);save('av',v);win();open(null)}}/>:page===6?<><p>{bag.length}/10 collected · {bag.length>=5?'Secret room unlocked!':'Five open the secret room.'}</p><div className="book">{icons.map((k,i)=><button key={i} onClick={()=>i<6?open(i):i===9?open(7):(open(null),go(i===6?'crew':i===7?'foot':'top'))}><span style={{opacity:bag.includes(i)?1:.23}}><Icon kind={k} size={40}/></span>{bag.includes(i)?'✓ ':''}{hints[i]}</button>)}</div><button className="pill" onClick={()=>open(8)}>Secret room →</button></>:bag.length<5?<><p>Collect five Playground stickers to start the secret dance party.</p><button className="pill" onClick={book}>Sticker book</button></>:<><p>Welcome to the extremely tiny disco.</p><div className="disco">{crew.map((_,i)=><button key={i} aria-label={crew[i].name} onClick={e=>e.currentTarget.classList.toggle('pause')}><Pal i={i}/></button>)}</div><p>Tap a dancer to freeze them.</p></>}
+ {chaos&&<GameDialog page="chaos" exit={()=>setChaos(false)}><Chaos Art={Art} games={games} colors={colors} Pal={Pal} exit={()=>setChaos(false)}/></GameDialog>}{page!==null&&<GameDialog key={page} page={page} host={dialog} exit={()=>open(null)} aria-label={page===12?'Morel’s Garden':page===15?'Patch’s Boathouse':page===10?'Bruno’s Kitchen':page===25||page===2&&touchGames?'Gravity Machine':page===26?'Settings':page===22?'Surprise visits':page===20?'Congratulations':undefined} className={page===12?'mgDialog':page===15?'peDialog':page===10?'bkDialog':page===25||page===2&&touchGames?'machineDialog':page===26?'prefDialog':page===23?'raceDialog':page===2&&!touchGames?'impDialog':page===0?'blinkDialog':page===21?'spinDialog':page===20?'albumFinal':page===5?'avatarDialog':page===7?'trialDialog':''} onClick={e=>{if(e.target===dialog.current)open(null)}}><article><button aria-label="Close" className="close" onClick={()=>open(null)}>×</button><h2>{(extraNames[page]||[...games,'Sticker book','Daily Gauntlet','Secret room','Island',...rooms,'My doodle pet','Ink Shop','World clock','Cookie jar',null,'Lucky spin','Surprise visits'][page])}</h2>
+ {page===23?<Race win={win}/>:page===24?<Draw win={win}/>:page===25||page===2&&touchGames?<GravityMachine player="guest" win={win}/>:page===22?<CameoSettings close={()=>open(null)}/>:page===21?<Wheel store={store} showPending={showPending} w={world} change={change} day={day}/>:page===20?<Celebration world={world} bag={bag} change={change}/>:page===19?<Jar award={award} key={day} w={world} day={day} change={change} open={open}/>:page===7?<Gauntlet key={day} day={day} w={world} change={change} award={award} Pal={Pal} open={open}/>:page===18?<Earth clock={clock}/>:page>=16?<Pet wardrobe={()=>wardrobe(true)} world={world} open={open} enterShop={()=>shopPage(true)} change={change} note={note}/>:page===10?<Kitchen Pal={Pal} player="guest" back={()=>{open(null);go('island')}} pay={(amount,run)=>pay(amount,{stamps:[...new Set([...world.stamps,0])]},'Chef’s kiss!','Bruno’s Kitchen',run)}/>:page===12?<Garden record={world.morel} save={fn=>change(w=>({morel:fn(w.morel||{})}))} back={()=>{open(null);go('island')}} pay={(amount,run)=>pay(amount,{stamps:[...new Set([...world.stamps,2])]},'Garden complete!','Morel’s Garden',run)}/>:page===15?<Boathouse player="guest" back={()=>{open(null);go('island')}} pay={(amount,run)=>pay(amount,{stamps:[...new Set([...world.stamps,5])]},'Treasure found!','Pirate Escape',run)}/>:page>=10?<Room key={page} i={page-10} paid={world.stamps.includes(page-10)} complete={complete} Pal={Pal} back={()=>{open(null);go('island')}}/>:page===0?<Blink win={win}/>:page===1?<Fast store={store} win={win}/>:page===2?<Impossible win={win}/>:page===3?<Snacks win={win}/>:page===4?<><Pal i={3} w={120}/><p>{exc||'Need a reason for being late?'}</p><button className="pill dark" onClick={()=>{let pick=a=>a[Math.floor(Math.random()*a.length)];make('Sorry, '+pick(['my sandwich','a tiny ghost','the moon','my left sock'])+pick([' challenged me to chess',' stole my knees',' needed a pep talk',' became sentient'])+pick([' on the bus.',' during breakfast.',' in a parallel universe.',' again.']));win()}}>Invent an excuse</button></>:page===5?<Studio wardrobe={()=>wardrobe()} initial={av} look={world.avatarLook} save={(v,look)=>{change({avatarLook:look});put(v);save('av',v);win();open(null)}}/>:page===6?<><p>{bag.length}/10 collected · {bag.length>=5?'Secret room unlocked!':'Five open the secret room.'}</p><div className="book">{icons.map((k,i)=><button key={i} onClick={()=>i<6?open(i):i===9?open(7):(open(null),go(i===6?'crew':i===7?'foot':'top'))}><span style={{opacity:bag.includes(i)?1:.23}}><Icon kind={k} size={40}/></span>{bag.includes(i)?'✓ ':''}{hints[i]}</button>)}</div><button className="pill" onClick={()=>open(8)}>Secret room →</button></>:bag.length<5?<><p>Collect five Playground stickers to start the secret dance party.</p><button className="pill" onClick={book}>Sticker book</button></>:<><p>Welcome to the extremely tiny disco.</p><div className="disco">{crew.map((_,i)=><button key={i} aria-label={crew[i].name} onClick={e=>e.currentTarget.classList.toggle('pause')}><Pal i={i}/></button>)}</div><p>Tap a dancer to freeze them.</p></>}
  {page===26&&typeof LocalSettings!=='undefined'&&<LocalSettings/>}
- {[1,3,10,11,12,13,14,15].includes(page)&&<button className="jarLink" onClick={()=>open(7)}>Daily Gauntlet →</button>}{msg&&<aside role="status">{msg}</aside>}{page<=3||page===7||page===19||page===23||page===24||page===25?<ResultBanner/>:null}</article></dialog>}{typeof LocalBoard!=='undefined'&&<LocalBoard/>}{page===null&&msg&&<aside role="status">{msg}</aside>}</>
+ {[1,3,11,13,14].includes(page)&&<button className="jarLink" onClick={()=>open(7)}>Daily Gauntlet →</button>}{msg&&<aside role="status">{msg}</aside>}{page<=3||page===7||page===19||page===23||page===24||page===25||page===10||page===12||page===15?<ResultBanner/>:null}</article></GameDialog>}{typeof LocalBoard!=='undefined'&&<LocalBoard/>}{page===null&&msg&&<aside role="status">{msg}</aside>}</>
 }
+import {InstallNotice} from './install'
 function LaunchPopup(){
+ const [promote,showInstall]=state(false),initial=ref(true)
  const popup=ref(null)
  const [visible,setVisible]=state(true)
  React.useLayoutEffect(()=>{
@@ -368,10 +391,12 @@ function LaunchPopup(){
   dialog.showModal()
   return ()=>dialog.close()
  },[visible])
- if(!visible)return null
- return <dialog ref={popup} className="launchPopup" aria-label="Doodle Alive" onClose={()=>setVisible(false)}>
+ if(!visible)return promote?<InstallNotice close={()=>showInstall(false)}/>:null
+ return <GameDialog page="drawing" host={popup} exit={()=>popup.current?.close()} className="launchPopup" aria-label="Doodle Alive"
+  onClickCapture={e=>{if(initial.current&&e.nativeEvent.composedPath().some(node=>node.classList?.contains('dismiss')))showInstall(true)}}
+  onClose={()=>{initial.current=false;setVisible(false)}}>
   <mischief-hero/>
- </dialog>
+ </GameDialog>
 }
 createRoot(document.querySelector('main')).render(<><App/><Cameo/><LaunchPopup/></>)
 
