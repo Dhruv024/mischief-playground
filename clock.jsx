@@ -35,7 +35,20 @@ function globe(canvas){
 }
 export function useClock(){
  const [now,tick]=useState(Date.now),[delta,update]=useState(()=>{try{return Number(localStorage['mischief-playground:v1:clock'])||0}catch{return 0}})
- useEffect(()=>{const id=setInterval(()=>tick(Date.now()),1000);return()=>clearInterval(id)},[])
+ useEffect(()=>{
+  // The header shows minutes. Align to the next minute, even after waking from sleep.
+  let timer
+  function sync(){
+   clearTimeout(timer)
+   if(document.hidden)return
+   const t=Date.now()
+   tick(old=>Math.floor(t/60000)===Math.floor(old/60000)?old:t)
+   timer=setTimeout(sync,60000-t%60000+10)
+  }
+  sync()
+  document.addEventListener('visibilitychange',sync)
+  return()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',sync)}
+ },[])
  const d=new Date(now),mins=(d.getHours()*60+d.getMinutes()+delta+1440)%1440
  const time=[Math.floor(mins/60),mins%60].map(v=>String(v).padStart(2,'0')).join(':')
  const phase=mins<330||mins>=1140?'night':mins<420?'sunrise':mins>=1050?'sunset':'day'

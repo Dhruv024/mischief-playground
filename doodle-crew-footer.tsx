@@ -836,6 +836,13 @@ export default function DoodleCrewFooter({
     const s = sim.current
     let raf = 0
     let last = performance.now()
+    const coarse = matchMedia("(pointer: coarse)").matches
+    const root = rootRef.current
+    if (!root) return
+    const change = (el: SVGElement, value: string) => {
+      if (el.getAttribute("transform") !== value) el.setAttribute("transform", value)
+    }
+    let next = 0
     let boilAt = 0
     let boil = 0
     const rand = () => {
@@ -850,10 +857,9 @@ export default function DoodleCrewFooter({
     }
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame)
-      if (!s.visible || document.hidden) {
-        last = now
-        return
-      }
+      if (!s.visible || document.hidden || now < next) return
+      const interval = 1000 / (coarse ? 30 : 60)
+      next = Math.max(now + interval - 2, next + interval)
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const t = now / 1000
@@ -862,6 +868,8 @@ export default function DoodleCrewFooter({
 
       // eyes
       let target = null as null | { x: number; y: number }
+      // Read geometry before updating SVG attributes. Touch scrolling needs no hit test.
+      const point = world && s.inside && interactive ? world.getBoundingClientRect() : null
       if (svg && s.inside && interactive) target = svgPoint(svg, s.px, s.py)
       for (let c = 0; c < placed.length; c++) {
         const p = placed[c]
@@ -900,8 +908,8 @@ export default function DoodleCrewFooter({
           const nx = prev.x + (o.x * p.flip - prev.x) * ease
           const ny = prev.y + (o.y - prev.y) * ease
           ;(g as unknown as { [k: string]: { x: number; y: number } })[key] = { x: nx, y: ny }
-          if (ref.pupil) ref.pupil.setAttribute("transform", "translate(" + nx.toFixed(2) + " " + ny.toFixed(2) + ")")
-          if (ref.blink) ref.blink.setAttribute("transform", "translate(0 " + (eye.y * (1 - lid)).toFixed(2) + ") scale(1 " + lid.toFixed(3) + ")")
+          if (ref.pupil) change(ref.pupil, "translate(" + nx.toFixed(2) + " " + ny.toFixed(2) + ")")
+          if (ref.blink) change(ref.blink, "translate(0 " + (eye.y * (1 - lid)).toFixed(2) + ") scale(1 " + lid.toFixed(3) + ")")
         }
       }
 
@@ -909,24 +917,50 @@ export default function DoodleCrewFooter({
       if (world && s.floaters.length) {
         const started = play && s.start ? now - s.start > tl.doodles || reduced : false
         if (started) {
-          const r = world.getBoundingClientRect()
-          const px = s.inside && interactive ? s.px - r.left : NaN
-          const py = s.inside && interactive ? s.py - r.top : NaN
+          const px = point ? s.px - point.left : NaN
+          const py = point ? s.py - point.top : NaN
           if (!reduced) for (const f of s.floaters) stepFloater(f, dt, t, s.w, s.h, px, py, 110, rand)
           paintDoodles()
         }
       }
 
       // line boil: three hand-drawn takes swapped at 8 fps
-      if (!reduced && now - boilAt > 125) {
+      if (!coarse && !reduced && now - boilAt > 125) {
         boilAt = now
         boil = (boil + 1) % 3
         const f = "url(#" + uid + "-boil" + boil + ")"
         for (const el of crewLayerRefs.current) if (el) el.setAttribute("filter", f)
       }
     }
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    // Stop the homepage loop entirely behind the launcher, games and other dialogs.
+    const wake = () => {
+      if (document.hidden || !s.visible || document.querySelector('dialog[open],.chaos')) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      } else if (!raf) {
+        last = performance.now()
+        next = last
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => {
+      s.visible = e.isIntersecting
+      wake()
+    })
+    io?.observe(root)
+    const dialogs = new MutationObserver(records => {
+      if (records.some(r => r.type === "attributes" || [...r.removedNodes,...r.addedNodes].some(n =>
+         n instanceof Element && (n.matches("dialog,.chaos") || n.querySelector("dialog,.chaos"))))) wake()
+    })
+    dialogs.observe(document.body,{subtree:true,childList:true,attributeFilter:["open"]})
+    document.addEventListener("visibilitychange",wake)
+    wake()
+    return () => {
+      dialogs.disconnect()
+      io?.disconnect()
+      cancelAnimationFrame(raf)
+      document.removeEventListener("visibilitychange",wake)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed, play, reduced, interactive, uid, tl.doodles])
 
