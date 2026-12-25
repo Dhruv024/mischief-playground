@@ -34,7 +34,7 @@ export function Shop({wardrobe,w,av,change,home,petFirst,open}){
  return <div className="market wrap">
  <div className="shopTop"><button data-ink="yes" onClick={home}>← Playground<Squiggle/></button>
  <button data-ink="yes" onClick={()=>wardrobe(pet)}>Wardrobe <Squiggle/></button><button data-ink="yes" onClick={()=>open(7)}>Earn Ink <Icon kind="bolt"/><Squiggle/></button></div>
- <div className="shopTitle"><h1>Ink Shop<em>✳</em></h1><div className="shelfSwitch"><button className="historyLink" aria-label="Ink history" title="Ink history" data-ink="yes" onClick={()=>navigation.path="/shop/history"}><LedgerIcon/><Squiggle/></button>{['Shop all','Owned'].map((v,j)=><button key={v} aria-pressed={owned===!!j} onClick={()=>update(collection,!!j)}>{v}{j===1?' ('+w.closet.length+')':''}</button>)}<button onClick={()=>navigation.path="/room"}>Pet room</button><button className="packLink" onClick={()=>navigation.path="/stickers"}>Stickers ✦</button></div></div>
+ <div className="shopTitle"><h1>Ink Shop</h1><div className="shelfSwitch"><button className="historyLink" aria-label="Ink history" title="Ink history" data-ink="yes" onClick={()=>navigation.path="/shop/history"}><LedgerIcon/><Squiggle/></button>{['Shop all','Owned'].map((v,j)=><button key={v} aria-pressed={owned===!!j} onClick={()=>update(collection,!!j)}>{v}{j===1?' ('+w.closet.length+')':''}</button>)}<button onClick={()=>navigation.path="/room"}>Pet room</button><button className="packLink" onClick={()=>navigation.path="/stickers"}>Stickers ✦</button></div></div>
  <div className="shopLayout">
  <section className="fitting">
  <div className="dress" style={{backgroundColor:item?bg[item.rank]:'#ffe89f'}}>

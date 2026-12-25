@@ -26,7 +26,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${digest}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src data: blob:; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,${fs.readFileSync('bruno-192.png').toString('base64')}">
 <title>Mischief — Doodle Playground</title>
 <!--
 Doodle Crew Footer by kedhareswer. Land data by Natural Earth.

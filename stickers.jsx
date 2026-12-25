@@ -78,7 +78,7 @@ export function Stickers({store,w,change,bag,home,icons,hints,go,open}){
  <div className="shopTop"><button data-ink="yes" onClick={store?()=>navigation.path='/shop':home}>← {store?'Ink Shop':'Playground'}<Squiggle/></button>
  {store?<button data-ink="yes" onClick={()=>open(7)}>Daily challenges<Squiggle/></button>:<button data-ink="yes" onClick={()=>open(8)}>Secret room {bag.length<5?bag.length+'/5':'↗'}<Squiggle/></button>}
  </div>
- <div className="shopTitle"><h1>{store?'Earned packs':'Sticker collection'} <em>✳</em></h1>
+ <div className="shopTitle"><h1>{store?'Earned packs':'Sticker collection'}</h1>
  <button className="pill dark" onClick={store?album:()=>navigation.path='/shop/stickers'}>{store?'Collection '+count+'/'+total:'Packs ('+(w.packs||0)+')'} →</button></div>
  {store?<div className="earnedShelf"><div className="packShelf"><div style={{'--tint':'#d4b4ff'}}><Packet pack={pack}/><div>
  <h2>{missing.length?packs+' pack'+(packs===1?'':'s')+' ready':'Set complete!'}</h2>

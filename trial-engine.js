@@ -4,10 +4,10 @@ export const levels=[
  {name:'Medium',numbers:15,stretch:4,interval:15,maps:['2301','3012','0123','1230']},
  {name:'Hard',numbers:20,stretch:1,interval:10,maps:['2301','2031','1320','3210','1032']}
 ]
-export function run(canvas,id,finish,tone,showTimer=()=>false,level=levels[2]){
+export function run(canvas,id,finish,tone,showTimer=()=>false,level=levels[2],playTime={now:()=>performance.now(),at:t=>t}){
 const c=canvas.getContext('2d'),pi=Math.PI,black='#17151a',red='#ff795c',green='#8ada94',gold='#ffda52',blue='#92d6ff',pink='#ff9fc1',white='#fff',colors=[red,green,gold,blue,pink]
 c.scale(2,2);c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round'
-let now=performance.now(),last=now,t=0,dt=0,stop=false,raf,x=200,y=160,held=false,score=0,deadline=0,ready=0,phase=0,step=0,target=0,press=()=>{},release=()=>{},move=()=>{},draw=()=>{},key=''
+let now=playTime.now(),last=now,t=0,dt=0,stop=false,raf,x=200,y=160,held=false,score=0,deadline=0,ready=0,phase=0,step=0,target=0,press=()=>{},release=()=>{},move=()=>{},draw=()=>{},key=''
 const R=Math.random,r=n=>Math.floor(R()*n),arr=(n,f)=>Array.from({length:n},(_,j)=>f(j)),shuffle=a=>{for(let i=a.length-1;i;i--){let j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const dist=(a,b)=>Math.hypot(a-x,b-y),clamp=(v,l,h)=>Math.max(l,Math.min(h,v))
 function done(ok,msg){if(stop)return;stop=true;finish(ok,msg)}
@@ -30,9 +30,9 @@ if(id===0){
 }
 if(id===1){
  ready=1+R()*2;let go=0,msg='Wait…'
- draw=()=>{if(t>=ready&&!go){go=performance.now();tone(3)}
+ draw=()=>{if(t>=ready&&!go){go=playTime.now();tone(3)}
  box(7,7,386,306,go?green:pink,18);face(200,122,50,white,!go);text(go?'TAP!':msg,200,208,30);text(score+' / 5',200,263)}
- press=()=>{if(!go)return fail('Too soon!');let ms=performance.now()-go;if(ms>=200)return fail(Math.round(ms)+' ms · Aim under 200');tick(5);msg=Math.floor(ms)+' ms · Wait…';go=0;ready=t+1+R()*2}
+ press=()=>{if(!go)return fail('Too soon!');let ms=playTime.now()-go;if(ms>=200)return fail(Math.round(ms)+' ms · Aim under 200');tick(5);msg=Math.floor(ms)+' ms · Wait…';go=0;ready=t+1+R()*2}
 }
 if(id===2||id===6||id===10){
  const N=id===2?12:id===6?16:level.numbers,cols=id===10?5:4,points=grid(N,cols,350/cols,260/(N/cols)),order=shuffle(arr(N,j=>j)),start=id===2?3:id===6?10:6,missing=shuffle([...order]).slice(0,3),found=[]
@@ -77,7 +77,7 @@ if(id===2||id===6||id===10){
 if(id===3){
  const clock=s=>s<=9?s:9+(s-9)/level.stretch
  draw=()=>{box(9,10,382,300,gold);text(showTimer()||t<3?clock(t).toFixed(2):'??.??',200,120,68);text('Tap to stop at 10.00',200,222,23);if(t>9+level.stretch+3)fail('Too late!')}
- press=()=>{let n=clock((performance.now()-now)/1000).toFixed(2);if(n==='10.00')win();else fail(n+' s · '+(n<10?'Too early':'Too late'))}
+ press=()=>{let n=clock((playTime.now()-now)/1000).toFixed(2);if(n==='10.00')win();else fail(n+' s · '+(n<10?'Too early':'Too late'))}
 }
 if(id===4){
  let spots=grid(12,4,89,86);target=r(12);deadline=25
@@ -114,7 +114,7 @@ if(id===11){
  edges.splice(edges.findIndex(([a,b])=>a===9&&b===10),1)
  const used=[];step=-1;deadline=32
  draw=()=>{hud('One stroke · '+used.length+' / 15');edges.forEach(([a,b],j)=>line(...pts[a],...pts[b],used.includes(j)?red:black,used.includes(j)?6:2));if(step>=0)line(...pts[step],x,y,red);pts.forEach(([a,b],j)=>dot(a,b,14,j===step?gold:white))}
- press=()=>{step=near(pts,24)}
+ press=()=>{const next=near(pts,24);if(step>=0&&next!==step)return fail('Start again from the last dot.');step=next}
  move=()=>{if(!held||step<0)return;let k=near(pts,21);if(k<0||k===step)return;let j=edges.findIndex(e=>e.includes(step)&&e.includes(k));if(j<0||used.includes(j))return fail('You crossed the line!');used.push(j);step=k;tick(15)}
  release=()=>{if(step>=0)fail('Pencil lifted!')}
 }
@@ -150,16 +150,16 @@ if(id===13){
    g=dir;speed=148;flips++
  }
  press=e=>{
-   const ms=e.timeStamp
+   const ms=playTime.at(e.timeStamp)
    if(started===null)started=ms
    anchor=y;turn(-g,ms)
  }
  move=e=>{
    if(!held||Math.abs(y-anchor)<2)return
-   turn(y>anchor?1:-1,e.timeStamp);anchor=y
+   turn(y>anchor?1:-1,playTime.at(e.timeStamp));anchor=y
  }
  draw=()=>{
-   advance(performance.now())
+   advance(playTime.now())
    const half=gap(elapsed)
    hud('Gravity '+(g>0?'↓':'↑')+'   ·   '+(duration-elapsed).toFixed(1)+'s   ·   '+flips+' flips')
    for(const dir of [-1,1]){
@@ -253,10 +253,10 @@ if(id===18){
  press=()=>{let k=near(pts,27);if(k<0)return;if(k+1!==target)return fail('It was '+target+'!');tick(5);round()}
 }
 if(id===19){
- press=()=>{if(!ready)ready=performance.now()||.001}
- release=()=>performance.now()-ready>=20000?win():fail('Released too soon!')
+ press=()=>{if(!ready)ready=playTime.now()||.001}
+ release=()=>playTime.now()-ready>=20000?win():fail('Released too soon!')
  draw=()=>{if(!ready){text('Press and hold here',200,160,26);return}
- let ms=performance.now()-ready,j=Math.floor(ms/3000);if(ms>=20000)return win()
+ let ms=playTime.now()-ready,j=Math.floor(ms/3000);if(ms>=20000)return win()
  box(8,8,384,304,colors[Math.abs(j)%5]);face(200,107,55,white,j%2===0);text(['Let go now!','You won! Release!','Tap twice to save','Oops. Try again!','Just kidding…'][Math.abs(j)%5],200,219,25)}
 }
 if(id===21){
@@ -293,17 +293,19 @@ if(id===23){
  press=()=>{let o=balls.filter(o=>dist(o.a,o.b)<34).sort((a,b)=>b.b-a.b)[0];if(o){o.v=-Math.sqrt(2*o.g*Math.max(20,o.b-66));tone(1)}}
 }
 function update(e){let rect=canvas.getBoundingClientRect();x=(e.clientX-rect.left)*400/rect.width;y=(e.clientY-rect.top)*320/rect.height}
-function down(e){if(deadline&&performance.now()-now>deadline*1000)return fail("Time’s up!");if(stop||!e.isPrimary||e.button!==0)return;update(e);held=true;canvas.setPointerCapture(e.pointerId);press(e)}
-function up(e){if(!e.isPrimary||stop)return;held=false;release()}
-function drag(e){if(!e.isPrimary||stop)return;if(id===13&&held){for(const sample of e.getCoalescedEvents?.()||[]){update(sample);move(sample)}}update(e);move(e)}
-function keys(e){if([15,20].includes(id)&&e.key.startsWith('Arrow')){e.preventDefault();key=e.type==='keydown'?e.key:''}}
-function loop(n){
+function down(e){if(playTime.paused)return;if(deadline&&playTime.now()-now>deadline*1000)return fail("Time’s up!");if(stop||!e.isPrimary||e.button!==0)return;update(e);held=true;canvas.setPointerCapture(e.pointerId);press(e)}
+function up(e){if(!e.isPrimary||stop)return;held=false;if(playTime.paused){if(id===19){ready=0;}return}release()}
+function drag(e){if(playTime.paused)return;if(!e.isPrimary||stop)return;if(id===13&&held){for(const sample of e.getCoalescedEvents?.()||[]){update(sample);move(sample)}}update(e);move(e)}
+function keys(e){if(playTime.paused)return;if([15,20].includes(id)&&e.key.startsWith('Arrow')){e.preventDefault();key=e.type==='keydown'?e.key:''}}
+function loop(stamp){
+ const n=playTime.at(stamp)
+ if(playTime.paused){key='';raf=requestAnimationFrame(loop);return}
  if(stop)return
  dt=Math.max(0,Math.min(.035,(n-last)/1000));last=n;t=Math.max(0,(n-now)/1000)
  c.clearRect(0,0,400,320);draw()
  if(!stop)raf=requestAnimationFrame(loop)
 }
-function hide(){if(document.hidden)fail('Paused outside the game. Retry!')}
+function hide(){if(!playTime.paused&&document.hidden)fail('Paused outside the game. Retry!')}
 canvas.onpointerdown=down;canvas.onpointermove=drag;canvas.onpointerup=canvas.onpointercancel=up
 document.addEventListener('visibilitychange',hide);window.addEventListener('keydown',keys);window.addEventListener('keyup',keys)
 raf=requestAnimationFrame(loop)

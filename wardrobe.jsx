@@ -78,7 +78,7 @@ export function Wardrobe({w,av,change,saveAvatar,home,shopPage,petFirst}){
  function reset(){filter(-1);rank(-1);search('')}
  return <div className="market wardrobe wrap">
  <div className="shopTop"><button data-ink="yes" onClick={home}>← Playground<Squiggle/></button><button data-ink="yes" onClick={download}>Save PNG ↓<Squiggle/></button><button data-ink="yes" onClick={()=>shopPage(pet)}>Ink Shop <Icon kind="bolt"/><Squiggle/></button></div>
- <div className="shopTitle"><h1>Wardrobe<em>✳</em></h1><div className="shelfSwitch">
+ <div className="shopTitle"><h1>Wardrobe</h1><div className="shelfSwitch">
  <button aria-pressed={!favs} onClick={()=>setFavs(false)}>Items ({inventory.length})</button>
  <button aria-pressed={favs} onClick={()=>setFavs(true)}><Icon kind="heart"/> Favourites ({list.length})</button></div></div>
  <div className="shopLayout">

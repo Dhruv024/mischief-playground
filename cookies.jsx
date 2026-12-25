@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import {announceResult} from './result-banner'
 import {packAvailable} from './economy'
 import React from 'react'
@@ -17,32 +18,33 @@ const games=['Burger Dash','Quick Spark','Heart Pairs']
 const rules=['Catch 10 burgers in 12 seconds. Skip the decoy!','Tap green within 425 ms three times in a row.','Match all 6 pairs in 25 seconds.']
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function Bake({i,end}){
+ const playTime=useGameTime()
  const [count,set]=React.useState(0),[left,time]=React.useState(i===0?12:25),[green,light]=React.useState(false)
  const [deck]=React.useState(()=>shuffle([0,1,2,3,4,5,0,1,2,3,4,5]))
  const [flips,flip]=React.useState([]),[pairs,keep]=React.useState([]),[spot,place]=React.useState(()=>Math.floor(Math.random()*12))
- const start=React.useRef(performance.now()),go=React.useRef(0)
+ const start=React.useRef(playTime.now()),go=React.useRef(0)
  React.useEffect(()=>{
    if(i===1){
-    const id=setTimeout(()=>{go.current=performance.now();light(true)},950+Math.random()*1750)
-    return()=>clearTimeout(id)
+    const id=playTime.after(()=>{go.current=playTime.now();light(true)},950+Math.random()*1750)
+    return()=>playTime.cancel(id)
    }
-   const id=setInterval(()=>{const v=(i===0?12:25)-(performance.now()-start.current)/1000;if(v<=0)end(false,'Time’s up!');else time(Math.ceil(v))},80)
+   const id=setInterval(()=>{const v=(i===0?12:25)-(playTime.now()-start.current)/1000;if(v<=0)end(false,'Time’s up!');else time(Math.ceil(v))},80)
    return()=>clearInterval(id)
  },[count])
  React.useEffect(()=>{
    if(flips.length!==2)return
-   const id=setTimeout(()=>flip([]),520)
-   return()=>clearTimeout(id)
+   const id=playTime.after(()=>flip([]),520)
+   return()=>playTime.cancel(id)
  },[flips])
  function tap(j){
-   if(i!==1&&performance.now()-start.current>=(i===0?12000:25000))return end(false,'Time’s up!')
+   if(i!==1&&playTime.now()-start.current>=(i===0?12000:25000))return end(false,'Time’s up!')
    if(i===0){
      if(j!==spot)return end(false,'That was a flame!')
      if(count===9)return end(true)
      place((spot+1+Math.floor(Math.random()*11))%12);set(count+1)
    }else if(i===1){
      if(!green)return end(false,'Too soon!')
-     const ms=Math.round(performance.now()-go.current)
+     const ms=Math.round(playTime.now()-go.current)
      if(ms>425)return end(false,ms+' ms · Try for 425 or less.')
      if(count===2)return end(true)
      light(false);set(count+1)
