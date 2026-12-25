@@ -35,7 +35,7 @@ export function InkHistory({w,open,archive}){
  return <div className="wrap market inkLedger">
   <div className="shopTop"><button data-ink="yes" onClick={()=>navigation.path='/shop'}>← Ink Shop<Squiggle/></button>
   <button data-ink="yes" onClick={()=>open(7)}>Earn Ink <Icon kind="bolt"/><Squiggle/></button></div>
-  <div className="shopTitle"><h1>Ink history<em>✳</em></h1><strong className="ledgerBalance"><Drop/>{w.ink} Ink left</strong></div>
+  <div className="shopTitle"><h1>Ink history</h1><strong className="ledgerBalance"><Drop/>{w.ink} Ink left</strong></div>
   <div className="ledgerTabs" role="group" aria-label="Filter Ink history">
    {['All','Earned','Spent'].map(key=><button key={key} aria-pressed={filter===key} onClick={()=>{select(key);show(20)}}>{key}</button>)}
   </div>

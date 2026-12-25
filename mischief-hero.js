@@ -4,17 +4,17 @@ import {getDraft,saveDraft,palette,pathFor,compress} from './weird-draft'
   if (customElements.get('mischief-hero')) return;
   const template = document.createElement('template');
   template.innerHTML = `
-<style>
+<style>:host-context(dialog[data-stopped]) *{animation-play-state:paused!important}
 :host{display:block;isolation:isolate;color:var(--mischief-ink,#101010);font:400 16px/1.45 var(--mischief-font,"Balsamiq Sans","Trebuchet MS",sans-serif);--ink:var(--mischief-ink,#101010);--cream:var(--mischief-paper,#fff);--yellow:#ffe58a;--lime:#cce38b;--red:#101010}
 *{box-sizing:border-box} button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,svg:focus-visible{outline:3px solid #6748ef;outline-offset:4px}
 .hero{padding:0 clamp(18px,3.6vw,46px) clamp(25px,4vw,48px);background:var(--cream)}
-.brand{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2;background:var(--cream);border-bottom:1px dashed #aaa;padding:15px 0;margin-bottom:clamp(20px,3vw,38px)}.word{margin-right:auto}.dismiss{flex:none;width:38px;height:38px;border:2px solid;border-radius:50%;box-shadow:0 2px var(--ink);background:white;font-size:26px;font-weight:700;line-height:1;display:grid;place-items:center;padding:0}.dismiss:hover{background:var(--yellow);transform:rotate(-8deg)}
+.brand{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2;background:var(--cream);border-bottom:1px dashed #aaa;padding:15px 0;margin-bottom:clamp(20px,3vw,38px)}.word{margin-right:auto}.dismiss{flex:none;width:38px;height:38px;border:2px solid;border-radius:50%;box-shadow:0 2px var(--ink);background:white;font-size:26px;font-weight:700;line-height:1;display:grid;place-items:center;padding:0}.dismiss:hover{background:var(--yellow)}
 .word{font-size:clamp(20px,3vw,30px);font-weight:950;line-height:1;letter-spacing:-.07em}.edition{font:750 11px/1.3 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3.6vw,48px);align-items:center}
 .kicker{display:inline-block;background:var(--lime);border:2px solid var(--ink);box-shadow:2px 3px var(--ink);border-radius:999px;padding:5px 11px;transform:rotate(-4deg);font-size:12px;font-weight:850;letter-spacing:.04em}
 h2{font-weight:700;letter-spacing:-.065em;font-size:clamp(40px,5.25vw,66px);line-height:.87;margin:20px 0 19px}
 h2 em{font-style:normal;color:var(--red);background:linear-gradient(transparent 76%,#ffc1b3 76%,#ffc1b3 95%,transparent 95%);padding-right:.035em}.desc{font-size:clamp(16px,1.7vw,19px);max-width:27ch;margin:0 0 21px}
-.actions,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.cta{border:2px solid var(--ink);border-radius:999px;font-weight:700;background:#111;color:#fff;box-shadow:0 4px #ff5431;padding:12px 18px;min-height:48px;transition:transform .15s,box-shadow .15s}.cta:hover:not(:disabled){transform:translate(-1px,-2px);box-shadow:0 6px #ff5431}.cta:active:not(:disabled){transform:translate(0,4px);box-shadow:none}.cta:disabled{opacity:.52;cursor:not-allowed}
+.actions,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.cta{border:2px solid var(--ink);border-radius:999px;font-weight:700;background:#111;color:#fff;box-shadow:0 4px #ff5431;padding:12px 18px;min-height:48px;transition:transform .15s,box-shadow .15s}.cta:active:not(:disabled){transform:translate(0,4px);box-shadow:none}.cta:disabled{opacity:.52;cursor:not-allowed}
 .plain{background:none;border:2px solid var(--ink);border-radius:999px;min-height:44px;padding:6px 12px;font-size:14px;font-weight:700;box-shadow:0 2px var(--ink)}
 .stage{position:relative;margin:8px 6px 12px 0;padding:11px;background:var(--yellow);border:2px solid var(--ink);border-radius:19px;box-shadow:4px 5px var(--ink);min-width:0}
 .top{display:flex;justify-content:space-between;gap:8px;padding:1px 3px 9px;font:800 11px/1.3 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}.signal{color:#762141}.stage[data-mode=alive] .signal{color:#304400}
@@ -64,7 +64,7 @@ h2 em{font-style:normal;color:var(--red);background:linear-gradient(transparent 
 .entryTools{display:flex;align-items:center;gap:10px;margin:6px 0 3px}
 .entryTools button{background:var(--lime);font-size:14px;flex:none;min-height:38px}
 .entryTools small{font-size:12px;line-height:1.16}
-.tools [data-board] svg{vertical-align:-3px}.tools .plain:hover,.entryTools button:hover{transform:rotate(-2deg)}
+.tools [data-board] svg{vertical-align:-3px}
 .entryTools button:disabled{opacity:.52;cursor:not-allowed}
 @media(max-width:440px),(min-width:741px) and (max-width:910px){
  .tools .ink{height:34px;width:31px}.ink span{width:21px;height:21px}.tools .plain{padding:5px 7px;font-size:13px}
@@ -92,7 +92,7 @@ h2 em{font-style:normal;color:var(--red);background:linear-gradient(transparent 
 <section class="hero" aria-labelledby="mischief-title">
  <header class="brand"><span class="word">mischief<span style="color:#a32962">✱</span></span><span class="edition">Launching · Doodle Alive</span><button class="dismiss" type="button" aria-label="Close Doodle Alive">×</button></header>
  <div class="grid">
-  <div class="intro"><span class="kicker">✳ THE WEIRD DOODLE CHALLENGE</span><h2 id="mischief-title">Draw it weird.<br><em>Make it move.</em></h2><p class="desc">This thing is called Gobble. Give it a heartbeat, then see if you can draw something weirder.</p>
+  <div class="intro"><span class="kicker">THE WEIRD DOODLE CHALLENGE</span><h2 id="mischief-title">Draw it weird.<br><em>Make it move.</em></h2><p class="desc">This thing is called Gobble. Give it a heartbeat, then see if you can draw something weirder.</p>
   <div class="actions"><button class="cta" data-play>✦ Bring to life</button><button class="plain" data-edit>Draw your own</button></div><p class="status" role="status" aria-live="polite">Psst… Gobble is asleep.</p></div>
   <div class="stage" data-mode="idle">
    <div class="top"><span data-label>Fig. 01 · Gobble</span><span class="signal" data-signal>● Asleep</span></div>

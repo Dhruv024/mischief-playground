@@ -140,7 +140,7 @@ export function Nook({w,home,change,open,phase,wardrobe}){
  }
  return <div className="market wrap petNook">
  <div className="shopTop"><button data-ink="yes" onClick={home}>← Playground<Squiggle/></button><button data-ink="yes" onClick={()=>wardrobe(true)}>Wardrobe<Squiggle/></button><button data-ink="yes" onClick={()=>open(7)}>Earn Ink <Drop/><Squiggle/></button></div>
- <div className="shopTitle"><h1>Pet room <em>✳</em></h1><button className="pill" onClick={()=>open(16)}>{w.adopted||w.pet!=null?'Care for '+w.name:'Choose your pet'} →</button></div>
+ <div className="shopTitle"><h1>Pet room</h1><button className="pill" onClick={()=>open(16)}>{w.adopted||w.pet!=null?'Care for '+w.name:'Choose your pet'} →</button></div>
  <div className="nookLayout"><div><Scene w={w} look={look} phase={phase} change={change}/>
  <div className="nookTip"><strong>{w.name}’s place</strong> <span>Try the lamp, window or toy!</span></div></div>
  <section className="nookShop"><div className="nookTip"><strong>Decorate</strong><b><Drop/> {w.ink} Ink</b></div>

@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import {announceResult} from './result-banner'
 ﻿import React,{useEffect,useState,useRef} from 'react'
 
@@ -101,6 +102,7 @@ export function BlinkArt(){
  </g>
 }
 export default function Blink({win}){
+ const playTime=useGameTime()
  const generate=()=>{
   const phone=matchMedia('(max-width: 600px), (max-height: 520px) and (pointer: coarse)').matches
   return maze(phone?innerHeight>=innerWidth:matchMedia('(max-aspect-ratio: 4/5)').matches,phone)
@@ -133,6 +135,8 @@ export default function Blink({win}){
   sound.current?.mute(!muted);mute(!muted)
  }
  award.current=win
+ const soundOff=useRef(muted);soundOff.current=muted
+ useEffect(()=>playTime.listen(on=>sound.current?.mute(on||soundOff.current)),[playTime])
  function start(fresh){
   if(fresh)setBoard(generate())
   if(!muted&&!sound.current)sound.current=stormAudio()
@@ -143,19 +147,20 @@ export default function Blink({win}){
   let nextStep=0,queued=-1,lastBolt=0,n=0,strikes=0,held=-1,repeat,finished=false
   const events=weather()
   let lastCue=-1
-  const began=performance.now(),end=began+duration
+  const began=playTime.now(),end=began+duration
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   function finish(reason){
    if(finished)return
-   finished=true;clearTimeout(repeat);clearInterval(clock)
+   finished=true;playTime.cancel(repeat);clearInterval(clock)
    mark(-1);light([false,""]);setPhase(reason)
    if(reason==='won')award.current();else announceResult(false)
   }
   const clock=setInterval(()=>{
-   const left=Math.max(0,Math.ceil((end-performance.now())/1000))
+   if(playTime.paused)return
+   const left=Math.max(0,Math.ceil((end-playTime.now())/1000))
    time(left)
    if(!left)return finish('timeout')
-   const elapsed=performance.now()-began,next=lighting(elapsed,reduced,events)
+   const elapsed=playTime.now()-began,next=lighting(elapsed,reduced,events)
    if(next[3]&&next[3]!==lastBolt){
     lastBolt=next[3];sound.current?.thunder()
    }
@@ -170,15 +175,15 @@ export default function Blink({win}){
   },40)
   function release(){
    held=-1;mark(-1)
-   if(queued<0)clearTimeout(repeat)
+   if(queued<0)playTime.cancel(repeat)
   }
   // Buffer a tap until the next beat, so tapping and holding have the same top speed.
   function step(){
    const i=queued>=0?queued:held
    if(finished||i<0)return
-   const now=performance.now()
+   const now=playTime.now()
    if(now>=end)return finish('timeout')
-   if(now<nextStep){repeat=setTimeout(step,Math.ceil(nextStep-now));return}
+   if(now<nextStep){repeat=playTime.after(step,Math.ceil(nextStep-now));return}
    queued=-1
    const k=neighbor(n,dirs[i])
    if(!board.paths[n].includes(k)){
@@ -189,11 +194,11 @@ export default function Blink({win}){
    n=k;move(n);sound.current?.step(n)
    if(n===goal)return finish('won')
    nextStep=now+board.pace
-   if(held>=0)repeat=setTimeout(step,board.pace)
+   if(held>=0)repeat=playTime.after(step,board.pace)
   }
   function press(i){
-   if(finished||i===held)return
-   clearTimeout(repeat);held=queued=i;mark(i);step()
+   if(playTime.paused||finished||i===held)return
+   playTime.cancel(repeat);held=queued=i;mark(i);step()
   }
   function blur(){queued=-1;release()}
   const direction=e=>dirs.findIndex(d=>e.key==='Arrow'+d[2]||e.key.toLowerCase()===d[4])
@@ -205,10 +210,11 @@ export default function Blink({win}){
    else if(!e.repeat)press(i)
   }
   controls.current={press,release,swipe(i){
-   clearTimeout(repeat);held=-1;queued=i;nextStep=0;step()
+   playTime.cancel(repeat);held=-1;queued=i;nextStep=0;step()
   }}
+  const unlisten=playTime.listen(on=>{if(on){blur();gesture.current=null}})
   window.addEventListener('keydown',key);window.addEventListener('keyup',key);window.addEventListener('blur',blur)
-  return ()=>{finished=true;gesture.current=null;controls.current=null;clearTimeout(repeat);clearInterval(clock)
+  return ()=>{unlisten();finished=true;gesture.current=null;controls.current=null;playTime.cancel(repeat);clearInterval(clock)
    window.removeEventListener('keydown',key);window.removeEventListener('keyup',key);window.removeEventListener('blur',blur)}
  },[phase,board])
  const playing=phase==='playing',ready=phase==='ready'

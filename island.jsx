@@ -26,7 +26,7 @@ export function Island({world,open,bonus}){
  const [small,size]=useState(innerWidth<680)
  useEffect(()=>{let f=()=>size(innerWidth<680);window.addEventListener('resize',f);return()=>window.removeEventListener('resize',f)},[])
  const [w,h]=small?[400,670]:[1000,448],points=small?[[103,122],[297,108],[102,315],[295,322],[108,517],[291,531]]:[[195,137],[466,106],[774,121],[302,307],[596,292],[845,318]]
- return <section id="island" className="wrap"><div className="sectionhead"><h2>Mischief Island<em>✳</em></h2><strong>{world.visits.length}/6 houses visited</strong></div>
+ return <section id="island" className="wrap"><div className="sectionhead"><h2>Mischief Island</h2><strong>{world.visits.length}/6 houses visited</strong></div>
  <div className="sea" style={{aspectRatio:w+'/'+h}}>
  <svg viewBox={'0 0 '+w+' '+h} className="ocean" fill="none" stroke="#161616" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
  {Array.from({length:65},(_,i)=><path key={i} stroke="#509aba" d={'M'+(i*131%w)+' '+(i*91%h)+'q5 7 11 0q6 7 12 0'}/>)}

@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import {soundOut} from './sound'
 import {announceResult} from './result-banner'
 import {navigation} from './navigation'
@@ -63,8 +64,9 @@ function beep(n){
  o.frequency.value=[392,494,587,784,988,196][n];o.connect(g);g.connect(soundOut(audio));g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.start();o.stop(t+.2)}catch{}
 }
 function Board({id,finish,sound,timer,level}){
+ const playTime=useGameTime()
  const canvas=useRef()
- useEffect(()=>run(canvas.current,id,finish,n=>{if(sound)beep(n)},()=>timer.current,level),[])
+ useEffect(()=>run(canvas.current,id,finish,n=>{if(sound)beep(n)},()=>timer.current,level,playTime),[])
  return <canvas width="800" height="640" className="trialCanvas" ref={canvas} aria-label={trials[id][0]}/>
 }
 export function Gauntlet({day,w,change,award,Pal,open}){

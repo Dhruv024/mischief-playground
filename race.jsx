@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import React,{useEffect,useRef,useState} from 'react'
 import {announceResult} from './result-banner'
 import {boulevard} from './boulevard'
@@ -64,10 +65,12 @@ const blank=()=>({a:false,w:false,s:false,d:false})
 const parked=()=>({distance:-10,x:0,elapsed:0,turn:0,other:0,side:1,preview:1,boost:0,speed:0,held:0,running:false})
 
 export default function Race({win}){
+ const playTime=useGameTime()
  const canvas=useRef(),audio=useRef(),input=useRef(),controller=useRef(),latest=useRef(win)
  const gauge=useRef(),timer=useRef(),bar=useRef(),place=useRef()
  const [phase,phaseUI]=useState('loading'),[count,light]=useState(3),[hint,show]=useState(false),[silent,mute]=useState(false)
  latest.current=win
+ const soundOff=useRef(silent);soundOff.current=silent
  useEffect(()=>{
   let track
   try{track=boulevard(canvas.current)}catch(error){console.error(error);phaseUI('error');return}
@@ -79,8 +82,8 @@ export default function Race({win}){
   const release=()=>{keys=blank();cancelBoost();keycaps.forEach(b=>b.classList.remove('pushed'))}
   // Integrate up to the input change, even for a quick tap between two frames.
   input.current=(k,down,cancelled=false)=>{
-   if((mode!=='count'&&mode!=='race')||keys[k]===down)return
-   const now=performance.now()
+   if(playTime.paused||(mode!=='count'&&mode!=='race')||keys[k]===down)return
+   const now=playTime.now()
    advance((now-startTime)*.001)
    keys[k]=down
    if(keys.s||cancelled&&k==='w')cancelBoost()
@@ -103,7 +106,7 @@ export default function Race({win}){
   }
   controller.current=()=>{
    car=parked();release();tick=4;approach=null;ended=0
-   startTime=performance.now()+3000
+   startTime=playTime.now()+3000
    light(3);set('count');show(false)
   }
   function step(t,dt){
@@ -139,7 +142,9 @@ export default function Race({win}){
     step(next,next-car.elapsed)
    }
   }
-  function frame(now){
+  function frame(stamp){
+   if(playTime.paused){raf=requestAnimationFrame(frame);return}
+   const now=playTime.at(stamp)
    const dt=Math.max(0,Math.min(.08,(now-previous)*.001));previous=now
    const t=(now-startTime)*.001
    if(mode==='count'||mode==='race'){
@@ -173,13 +178,14 @@ export default function Race({win}){
    raf=requestAnimationFrame(frame)
   }
   window.addEventListener('keydown',key);window.addEventListener('keyup',key);window.addEventListener('blur',release)
+  const unlisten=playTime.listen(on=>{if(on)release();audio.current?.mute(on||soundOff.current)})
   let closed=false
   track.ready.then(()=>{
    if(closed)return
    raf=requestAnimationFrame(frame);set('ready')
   },()=>{if(!closed)set('artError')})
   return ()=>{
-   closed=true
+   closed=true;unlisten()
    cancelAnimationFrame(raf);track.dispose();audio.current?.close()
    window.removeEventListener('keydown',key);window.removeEventListener('keyup',key);window.removeEventListener('blur',release)
   }

@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import {announceResult} from './result-banner'
 ﻿import React,{useEffect,useRef,useState} from 'react'
 import {effects} from './toy-audio'
@@ -60,6 +61,7 @@ function Slash({at}){
  </svg>
 }
 export default function Impossible({win}){
+ const playTime=useGameTime()
  const area=useRef(),target=useRef(),game=useRef(),audio=useRef(),reward=useRef(win)
  reward.current=win
  const [phase,setPhase]=useState('free'),[dodges,count]=useState(0),[tip,hint]=useState('Catch me if you can, dammit!')
@@ -73,7 +75,7 @@ export default function Impossible({win}){
   const field=area.current,button=target.current
   const timers=new Set()
   let ready=false,hits=0,lastHit=-Infinity,mode='free',until=0,misses=0,lastDodge=-Infinity,track=[],direction=0,vertical=0,speed=0,previous=null
-  function after(fn,ms){const id=setTimeout(()=>{timers.delete(id);fn()},ms);timers.add(id)}
+  function after(fn,ms){const id=playTime.after(()=>{timers.delete(id);fn()},ms);timers.add(id)}
   function state(next){mode=next;setPhase(next)}
   function place(x,y){
    button.style.left=x+'%';button.style.top=y+'%'
@@ -84,8 +86,8 @@ export default function Impossible({win}){
    ready=true;track=[]
   }
   function dodge(x,y){
-   if(mode!=='free'||performance.now()-lastDodge<70)return
-   lastDodge=performance.now()
+   if(mode!=='free'||playTime.now()-lastDodge<70)return
+   lastDodge=playTime.now()
    const w=field.clientWidth,h=field.clientHeight,margin=button.offsetWidth/2+12
    const dx=direction*Math.min(w*.36,100*speed),dy=vertical*Math.min(h*.36,100*speed)
    let best=-Infinity,next
@@ -112,13 +114,13 @@ export default function Impossible({win}){
   }
   function impact(){
    if(mode!=='fall')return
-   state('dizzy');until=performance.now()+2000
+   state('dizzy');until=playTime.now()+2000
     hint('Who spun the damn room?')
     audio.current?.play('crush')
     after(()=>{
      if(mode!=='dizzy')return
      announceResult(false);state('free');ready=false;lower(false);hit(null);hits=0;setCuts(0);track=[];previous=null;hint('Ha! Still here, sucker!')
-     lastDodge=performance.now()
+     lastDodge=playTime.now()
     },2000)
   }
   function move(e){
@@ -158,13 +160,14 @@ export default function Impossible({win}){
   }
   function click(){
    if(mode==='free'){dodge(button.offsetLeft,button.offsetTop);return}
-   if(mode!=='dizzy'||performance.now()>=until)return
+   if(mode!=='dizzy'||playTime.now()>=until)return
    state('won');audio.current?.play('win');reward.current()
   }
   game.current={move,click,reveal,impact,clear:()=>{track=[];previous=null}}
   function resize(){if(mode!=='won')place(50,100-58/field.clientHeight*100)}
+  const unlisten=playTime.listen(()=>game.current?.clear())
   resize();window.addEventListener('resize',resize)
-  return ()=>{window.removeEventListener('resize',resize);timers.forEach(clearTimeout);game.current=null}
+  return ()=>{unlisten();window.removeEventListener('resize',resize);timers.forEach(playTime.cancel);game.current=null}
  },[round])
  return <div className="impGame">
   <div className="impBar"><strong>Dodges · {dodges}</strong><strong>Cuts {cuts}/{needed}</strong><button className="impBulb" disabled={used} aria-label="Reveal hint" onClick={()=>{unlock();setUsed(true)}}><svg width="22" height="22" viewBox="0 0 24 24" fill="#ffdb56" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M8 17c0-3-4-5-4-9a8 8 0 0 1 16 0c0 4-4 6-4 9zM9 20h6m-5 3h4"/></svg></button><button className="impSound" aria-pressed={sound} onClick={()=>{if(sound){audio.current?.close();audio.current=null}mute(!sound)}}>♫ Sound {sound?'on':'off'}</button></div>

@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import {soundOut} from './sound'
 import React,{useState,useEffect,useRef} from 'react'
 import {DEFAULT_CREW as crew,DoodleIcon as Icon} from './doodle-crew-footer'
@@ -8,14 +9,15 @@ function chime(i){
 const intros=['Stack my lunch from the bottom up.','Listen, then tap the notes in order.','Water each sprout twice to grow mushrooms.','Connect the stars in number order.','Find me under one of the sheets!','Pick three stepping stones. Watch the tide!']
 const finished=['That belongs in a sandwich museum.','You speak fluent bird!','Three more fun guys for the garden.','A new constellation! I call it The Sock.','Eek! You found my hiding spot.','Dry paws all the way home.']
 export function Room({i,Pal,back,complete,paid}){
+ const playTime=useGameTime()
  const [n,set]=useState(0),[garden,grow]=useState([0,0,0]),[lit,flash]=useState(-1),[text,say]=useState(''),[end,finish]=useState(false),[pattern,shuffle]=useState(()=>Array.from({length:4},()=>Math.floor(Math.random()*3))),[playing,play]=useState(false)
  const timers=useRef([])
- useEffect(()=>()=>timers.current.forEach(clearTimeout),[])
+ useEffect(()=>()=>timers.current.forEach(playTime.cancel),[])
  function advance(last){set(n+1);say('');if(last){finish(true);complete(i)}}
  function song(){
    play(true);set(0);say('Pip’s turn…')
-   pattern.forEach((k,j)=>{let f=()=>{chime(k);flash(k)};if(!j)f();else timers.current.push(setTimeout(f,j*600));timers.current.push(setTimeout(()=>flash(-1),j*600+365))})
-   timers.current.push(setTimeout(()=>{play(false);say('Your turn!')},2400))
+   pattern.forEach((k,j)=>{let f=()=>{chime(k);flash(k)};if(!j)f();else timers.current.push(playTime.after(f,j*600));timers.current.push(playTime.after(()=>flash(-1),j*600+365))})
+   timers.current.push(playTime.after(()=>{play(false);say('Your turn!')},2400))
  }
  const stars=[[12,71],[28,27],[52,49],[70,16],[87,48],[47,82]]
  const layers=['Toast','Lettuce','Cheese','Tomato','Toast']

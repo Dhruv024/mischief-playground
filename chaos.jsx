@@ -1,3 +1,4 @@
+import {useGameTime} from './game-menu'
 import {ChaosGauge,disasterEngine} from './disasters'
 import {PowerBar,makePowers} from './powers'
 import React,{useRef,useEffect,useState} from 'react'
@@ -6,6 +7,7 @@ import {DoodleIcon as Icon,DEFAULT_CREW as crew} from './doodle-crew-footer'
 const {Engine,Bodies,Body,Composite,Query}=Matter
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 export function Chaos({Pal,Art,games,colors,exit}){
+ const playTime=useGameTime()
  const [level,setLevel]=useState(0),[event,setEvent]=useState(-1)
  const [mode,setMode]=useState(-1),stage=useRef(),control=useRef({}),[up,flip]=useState(false),[hits,setHits]=useState(0)
  useEffect(()=>{
@@ -211,6 +213,7 @@ export function Chaos({Pal,Art,games,colors,exit}){
   else launch(b,vx,vy)
  }
  function step(t){
+  if(playTime.paused){last=t;id=requestAnimationFrame(step);return}
   const dt=Math.max(0,t-last);last=t
   if(powers.paused)powers.tick(sim,dt)
   else{
@@ -229,11 +232,11 @@ export function Chaos({Pal,Art,games,colors,exit}){
   }
   id=requestAnimationFrame(step)
  }
- function key(e){if(e.key==='Escape')exit()}
+ const unlisten=playTime.listen(on=>board.closest('.chaos').toggleAttribute('data-stopped',on))
  board.onpointerdown=down;board.onpointermove=move;board.onpointerup=board.onpointercancel=board.onlostpointercapture=release
- window.addEventListener('resize',resize);document.addEventListener('keydown',key)
+ window.addEventListener('resize',resize)
  document.body.style.overflow='hidden';step(last)
- return()=>{later.clear();cancelAnimationFrame(id);window.removeEventListener('resize',resize);document.removeEventListener('keydown',key);document.body.style.overflow='';Engine.clear(engine);Composite.clear(world,false)}
+ return()=>{later.clear();cancelAnimationFrame(id);window.removeEventListener('resize',resize);unlisten();document.body.style.overflow='';Engine.clear(engine);Composite.clear(world,false)}
  },[])
  return <div className="chaos" role="dialog" aria-modal="true" aria-label="Chaos mode"><div className="board" ref={stage}>
  <div className="chaosTitle"><h2>Chaos Mode</h2><p>{hits?['Someone call Bruno!','Who needs a homepage?','The pixels are unionising.','Have you tried turning it off?'][Math.floor((hits-1)/3)%4]:'Tap a friend for trouble. Throw anything!'}</p></div>
