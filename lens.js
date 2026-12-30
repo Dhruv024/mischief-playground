@@ -119,6 +119,8 @@ function track(e){
  if(e.pointerType==='touch'||!hover.matches)return
  const button=e.composedPath().find(n=>n.matches?.('button,[role="button"],a.pill,a.prefButton,summary'))
  if(button!==current)end()
+ if(button?.closest('[data-no-lens]'))return
+ if(button?.closest('dialog[data-game]')&&!button.closest('.gmHome,.gmBook,.peDock,.mgMenu,.bkHome,.ba-cover,.gauntlet .sheets'))return
  if(!button||button.matches(':disabled')||button.closest(skip)||button.matches(noZoom))return
  current=button
  ;(lenses.get(button)||createLens(button)).update(e)

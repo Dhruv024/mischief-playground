@@ -57,6 +57,7 @@ export function InkHistory({w,open,archive}){
  </div>
 }
 kinds[6]='Ink Shop';kinds[7]='Pet room'
+kinds[8]='Mystery delivery';art[8]='plane';colors[8]='#fff0a9'
 art[6]='sparkle';art[7]='heart'
 colors[6]='#ffd1af';colors[7]='#d9c7ff'
 
@@ -97,5 +98,3 @@ export function useInkArchive(history,owner){
  },[history,owner])
  return {owner,failed}
 }
-
-

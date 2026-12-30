@@ -1,4 +1,4 @@
-import {clamp,hazardX} from './river'
+import {clamp,hazardX,dolphinLeap,activeShot,cannonRadius} from './river'
 const ink='#20202e',paper='#fffdf4',gold='#ffda55',coral='#ff674e',leaf='#68cf87'
 const tau=Math.PI*2
 function draw(c,f,w=3.3){
@@ -36,11 +36,21 @@ function hat(c){
  oval(c,-2,-16,7,6,paper,0);oval(c,-4,-16,1.5,2,ink,0);oval(c,1,-16,1.5,2,ink,0)
  line(c,[-6,-11,3,-9],paper,1.5)
 }
-function patch(c,t,panic,hit,steer=0){
- for(const side of [-1,1])at(c,side*33,3,.95,side*Math.sin(t*7)*.35,()=>{
-  line(c,[0,-7,side*13,28],ink,6);line(c,[0,-7,side*13,28],'#ecad59',2.7)
-  oval(c,side*15,32,6,12,'#db8843',2.6)
- })
+function patch(c,t,panic,hit,steer=0,air=0){
+ for(const side of [-1,1]){
+  const phase=t*9.553+.89+side*.22*steer
+  at(c,side*34,3,1,side*(.23+.48*Math.sin(phase)),()=>{
+   c.scale(side,1)
+   line(c,[-6,-11,17,26],ink,7);line(c,[-6,-11,17,26],'#ecad59',3.2)
+   path(c,'M10 19Q9 25 22 41Q31 48 33 36L18 18Z','#db8843',2.5)
+   line(c,[18,24,27,36],'#944721',1.6)
+   oval(c,-6,-10,7,6,paper,2.4)
+   if(!air&&Math.sin(phase)>.21){
+    oval(c,28,38,15,4,paper,0)
+    for(let i=0;i<4;i++)oval(c,29+i*3,31-9*Math.cos(phase+i*.7),2,4,paper,0)
+   }
+  })
+ }
  path(c,'M-39 0 Q-42 44 -12 48 Q37 57 39 1Z','#ae5634')
  path(c,'M-35 25 Q2 38 36 25M-30 36Q5 48 28 36',null,2)
  oval(c,0,2,40,17,'#f3aa59')
@@ -48,6 +58,12 @@ function patch(c,t,panic,hit,steer=0){
  at(c,0,-18+Math.sin(6*t)*1.4,1,panic?.09*Math.sin(t*19):steer*.08,()=>{
   path(c,'M-23 16L-17 3H18L23 20Q-1 28 -23 16Z',coral)
   path(c,'M-24 -8L-25 -32L-8 -23Q1 -26 10 -22L25 -32L24 -9C36 25 -33 23 -24 -8Z',paper)
+  if(!hit){
+   path(c,'M-24 -10Q-5 -12 23 -4',null,2.6)
+   for(const d of [-1,1]){line(c,[16*d,3,30*d,1],ink,1.9);line(c,[17*d,6,27*d,9],ink,1.9)}
+   at(c,0,-22,1,-.1,()=>hat(c))
+   return
+  }
   path(c,'M-26 -22L15 2M-22 -22L18 0',null,2.5)
   oval(c,10,-5,9,8,ink,2)
   if(hit)line(c,[-17,-9,-9,-4,-17,0])
@@ -187,7 +203,8 @@ function attack(c,a,n,y,h,t){
    line(c,[x,y-117,x,y-103],paper,7);oval(c,x,y-92,3.5,3.5,paper,0)
   }
  }
- const top=y+(dt<0?Math.min(1,-dt/19):Math.max(0,(dt-5)/16))*(h-y-40)
+ if(dt< -22)return
+ const top=dt<=0?y+(-dt/22)*(h-y+57):y-7*dt
  at(c,x,top,1,0,()=>{
   if(!a.kraken)shark(c,t)
   else{
@@ -198,7 +215,7 @@ function attack(c,a,n,y,h,t){
 }
 export function cover(c,t){
  c.lineCap=c.lineJoin='round';water(c,630,t,t*49)
- at(c,207,155+Math.sin(t*4)*10,1.8,-.32,()=>shark(c,t))
+
  at(c,561,504,1.6,-.15,()=>hazard(c,1,t))
  at(c,406,347+7*Math.sin(t*3),3.35,Math.sin(t*2)*.065,()=>{foam(c,t);patch(c,t,false,false,Math.sin(t*2))})
  at(c,585,136,1.85,Math.sin(t)*.12,()=>{
@@ -206,7 +223,7 @@ export function cover(c,t){
  })
 }
 export function render(c,s,h){
- const n=s.frame,t=n/30,x=90+s.x/100,y=.69*h,dy=h*.013
+ const n=s.frame,t=n/30,x=90+s.x/100,y=.643*h,dy=h*.013
  const hit=s.hit?n-s.hit:Infinity,win=s.end==='treasure'
  c.lineJoin=c.lineCap='round'
  water(c,h,t,n*dy)
@@ -215,16 +232,49 @@ export function render(c,s,h){
  for(const o of s.rows){
   const age=n-o.t
   if(age<-60||age>32)continue
-  at(c,90+hazardX(o,age),y+age*dy,1,Math.sin(t*3+o.x)*.09,()=>hazard(c,o.id,t))
+  const chase=o.id===3&&age>=-49
+  const z=age-(o.id===3?8*clamp((-age-5)/11,0,1)*clamp((age+41)/25,0,1):0)
+  at(c,90+hazardX(o,age),y+z*dy,1,Math.sin(t*(chase?17:3)+o.x)*.09,()=>hazard(c,o.id,t))
  }
- if(n>=1500)at(c,390+Math.sin(t*3)*108,h-41+Math.cos(t*7)*7+Math.max(0,1520-n,n-1775)*6,1.19,0,()=>octo(c,t))
+ if(n>=1499&&n<1795){
+  const u=clamp(Math.min((n-1499)/24,(1792-n)/26),0,1)
+  const rise=u*u*(3-2*u)
+  at(c,x,h-72+Math.cos(t*5)*3+161*(1-rise),.81,0,()=>octo(c,t))
+ }
+ const shot=activeShot(s)
+ if(shot?.x!=null){
+  const k=90+shot.x,age=n-shot.t,u=1+age/39
+  if(age<4){
+   c.fillStyle='#ff372980';c.fillRect(k-cannonRadius,y-49,cannonRadius*2,h-y+49)
+   oval(c,k,y,65,43,null,3)
+  }
+  if(age<0){
+   oval(c,k,y,64*(1-u),42*(1-u),null,2)
+   at(c,k+(390+shot.side*366-k)*(1-u),y*u-138*Math.sin(Math.PI*u),.61+.45*u,0,()=>{
+    oval(c,0,0,18,18,'#34344a')
+    oval(c,-6,-7,5,3,paper,0)
+    line(c,[0,-17,2,-24,11,-26],ink,4)
+    oval(c,12,-26,5,5,gold,1)
+   })
+  }else at(c,k,y,1-age/13,0,()=>foam(c,t))
+ }
  for(const a of s.swings)attack(c,a,n,y,h,t)
  oval(c,x,y+16,41,21,'#143e5860',0)
  if(!s.air)at(c,x,y,1,s.v/4200,()=>foam(c,t))
  at(c,x,y+Math.sin(6*t)*2-s.air/100,1+s.air/46000,s.v/4600+(hit<13?Math.sin(hit)*.23:0),()=>{
   if(n<s.immune&&hit>13&&n%8<3)c.globalAlpha=.53
-  patch(c,t,s.swings.some(a=>Math.abs(n-a.t)<45)||s.air>0,hit<23,s.v/1260)
+  patch(c,t,s.swings.some(a=>Math.abs(n-a.t)<45)||s.air>0,hit<23,s.v/1260,s.air)
  })
+ const leap=dolphinLeap(s,n)
+ if(leap&&leap.elapsed<39){
+  const u=leap.elapsed/39,d=leap.sign
+  at(c,x+d*158*(2*u-1),y+66-851*u*(1-u),1,d*(2*u-1)*1.16,()=>{
+   c.scale(d,1)
+   path(c,'M-37 0L-51 -13L-53 12L-37 5Q-19 21 18 11Q50 7 39 2L28 0Q24 -19 -3 -14L-22 -20L-17 -9Z','#59bce8',2.5)
+   oval(c,15,-4,3,3,ink,0)
+   path(c,'M14 2Q22 8 27 3',null,1.7)
+  })
+ }
  if(hit<23){
   at(c,x+hit*4,y-40-18*hit+.68*hit*hit,1-hit/33,.35*hit,()=>hat(c))
   for(let j=0;j<8;j++){

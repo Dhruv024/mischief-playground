@@ -40,7 +40,7 @@ function Bond({love}){
  })}</div>
  <small>{full?'Maximum bond reached!':count===4.75?'One more cookie to level up!':'1 cookie = ¼ heart · 4 cookies = 1 heart'}</small></div>
 }
-export function Blob({gear=[],kind=0,sleep=false,action=-1,look={},outfit={}}){
+export function Blob({gear=[],kind=0,sleep=false,awake=false,action=-1,look={},outfit={}}){
  outfit={...outfit,...clothes(look)}
  const on=i=>gear.includes(i)
  return <svg className="blob" viewBox="-5 -10 210 256" fill="white" stroke="#111" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
@@ -48,7 +48,7 @@ export function Blob({gear=[],kind=0,sleep=false,action=-1,look={},outfit={}}){
  <Body i={kind} outfit={outfit} ink={outfit.skin||(on(4)?'#ff9ca5':on(5)?'#83d4ff':null)} bow={on(2)} meal={action===0&&<g className="snackMotion"><g transform="translate(75 86)"><Cookie i={0} size={50}/></g></g>}>
  <Shape kind={kind} ink={outfit.skin||(on(4)?'#ff9ca5':on(5)?'#83d4ff':null)}/>
  <path fill="none" stroke="#ff7155" strokeWidth="7" d="M57 111h8m68 0h8"/>
- {[76,124].map(x=><g key={x}>{(sleep||document.documentElement.dataset.phase==="night")?<path d={'M'+(x-8)+' 94q8 8 16 0'} fill="none"/>:<g className="blink"><ellipse cx={x} cy="94" rx="7" ry="9" fill="#111"/><circle cx={x+2} cy="91" r="3" stroke="none"/></g>}</g>)}
+ {[76,124].map(x=><g key={x}>{(sleep||!awake&&document.documentElement.dataset.phase==="night")?<path d={'M'+(x-8)+' 94q8 8 16 0'} fill="none"/>:<g className="blink"><ellipse cx={x} cy="94" rx="7" ry="9" fill="#111"/><circle cx={x+2} cy="91" r="3" stroke="none"/></g>}</g>)}
  {action===0?<g className="chomp"><ellipse cx="100" cy="111" rx="10" ry="7" fill="#181615"/><path fill="#ff7497" stroke="none" d="M93 115Q100 108 107 115Q100 120 93 115Z"/></g>:action===1?<path fill="#ff829b" d="M87 106Q100 110 113 106Q100 134 87 106Z"/>:<path d="M89 107Q100 123 111 107" fill="none"/>}
  <g data-slot="hat" transform={kind===0?"translate(0 -5)":"translate(0 3)"}>{outfit.hat}{on(0)&&<g transform="rotate(13 100 50)"><path fill="#ffd944" d="M76 52L100 5L122 53Z"/><path stroke="#ff6234" strokeWidth="6" d="M92 29l15 -3M85 43l28 -4"/><circle fill="#ff6234" cx="100" cy="7" r="6"/></g>}
  {on(3)&&<path fill="#ffdc43" d="M74 54L63 20L85 34L99 8L114 34L137 19L127 55Z"/>}</g>

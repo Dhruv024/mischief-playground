@@ -1,4 +1,4 @@
-import {useGameTime} from './game-menu'
+import {useGameTime,touchGames} from './game-menu'
 import {announceResult} from './result-banner'
 ﻿import React,{useEffect,useState,useRef} from 'react'
 
@@ -107,7 +107,7 @@ export default function Blink({win}){
   const phone=matchMedia('(max-width: 600px), (max-height: 520px) and (pointer: coarse)').matches
   return maze(phone?innerHeight>=innerWidth:matchMedia('(max-aspect-ratio: 4/5)').matches,phone)
  }
- const swipes=matchMedia('(max-width: 600px), (max-width: 1366px) and (any-pointer: coarse)').matches
+ const swipes=touchGames||matchMedia('(max-width: 600px), (max-width: 1366px) and (any-pointer: coarse)').matches
  const gesture=useRef(null)
  function begin(e){
   if(!swipes||!e.isPrimary||e.button!==0||!controls.current)return
@@ -128,6 +128,24 @@ export default function Blink({win}){
  const [[hidden,message,bolt],light]=useState([true,""]),[pressed,mark]=useState(-1)
  const controls=useRef(null),award=useRef(win)
  const {neighbor,pos,size,rows,goal,phone}=board,tall=rows>size
+ // Keep the round's original cell numbers, timing and server path after a turn.
+ const [portrait,orient]=useState(()=>innerHeight>=innerWidth)
+ const transpose=touchGames&&phase!=='ready'&&portrait!==tall
+ const swap=useRef(false)
+ swap.current=transpose
+ const mapW=transpose?rows:size,mapH=transpose?size:rows
+ useEffect(()=>{
+  if(!touchGames)return
+  const media=matchMedia('(orientation: portrait)')
+  const sync=()=>{
+   gesture.current=null
+   controls.current?.release()
+   orient(media.matches)
+   if(phase==='ready'&&media.matches!==tall)setBoard(generate())
+  }
+  sync();media.addEventListener('change',sync)
+  return ()=>media.removeEventListener('change',sync)
+ },[phase,tall])
  const sound=useRef(),[muted,mute]=useState(false)
  useEffect(()=>()=>{sound.current?.close();sound.current=null},[])
  function toggle(){
@@ -185,7 +203,7 @@ export default function Blink({win}){
    if(now>=end)return finish('timeout')
    if(now<nextStep){repeat=playTime.after(step,Math.ceil(nextStep-now));return}
    queued=-1
-   const k=neighbor(n,dirs[i])
+   const k=neighbor(n,dirs[swap.current?[1,0,3,2][i]:i])
    if(!board.paths[n].includes(k)){
     bump(++strikes)
     if(strikes===3)return finish('lost')
@@ -218,15 +236,17 @@ export default function Blink({win}){
    window.removeEventListener('keydown',key);window.removeEventListener('keyup',key);window.removeEventListener('blur',blur)}
  },[phase,board])
  const playing=phase==='playing',ready=phase==='ready'
- return <div className="blinkGame">
+ return <div className="blinkGame" data-playing={playing||undefined}>
   <div className="blinkStats"><button onClick={toggle} aria-pressed={!muted}>Sound {muted?"off":"on"}</button><strong style={{color:seconds<=10?'#bb3022':undefined}}>{seconds}s</strong><span aria-label={3-hits+' lives'}>{[0,1,2].map(i=><span key={i} style={{color:i<3-hits?'#fc5972':'#ddd'}}>♥</span>)}</span></div>
   <p aria-live="polite">{ready?'Reach the star in 60s. Three wall hits end the run. Watch for lightning!':playing?message:phase==='won'?'Amazing! You made it through!':phase==='lost'?'Failed! Three wall hits. Try again!':'Time’s up! Try again!'}</p>
-  <svg onPointerDown={begin} onPointerMove={swipe} onPointerUp={e=>{swipe(e);cancel(e)}} onPointerCancel={cancel} onLostPointerCapture={cancel} className={"blinkMap"+(swipes?" swipeMap":"")+(phone?" phoneMap":"")+(tall?" tall":"")+(bolt?" strike":"")} viewBox={`0 0 ${size*32} ${rows*32}`} aria-label="Maze from the eye in the top left to the star in the bottom right">
+  <div className="blinkField" style={{'--map-ratio':mapW/mapH}}>
+  <svg onPointerDown={begin} onPointerMove={swipe} onPointerUp={e=>{swipe(e);cancel(e)}} onPointerCancel={cancel} onLostPointerCapture={cancel} className={"blinkMap"+(swipes?" swipeMap":"")+(phone?" phoneMap":"")+(tall?" tall":"")+(bolt?" strike":"")} viewBox={`0 0 ${mapW*32} ${mapH*32}`} aria-label="Maze from the eye in the top left to the star in the bottom right">
    <defs><pattern id="blinkDots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.7" fill="#decdb3"/></pattern>
    <radialGradient id="stormSky" cx="42%" cy="0%" r="95%"><stop stopColor="#718faa"/><stop offset="1" stopColor="#223856"/></radialGradient></defs>
    {bolt>0&&<rect className="stormLight" width="100%" height="100%" fill="url(#stormSky)" style={{animationIterationCount:bolt,animationDuration:500/bolt+'ms'}}/>}
    <Rain/>
    <rect width="100%" height="100%" opacity={hidden?0:1} fill="url(#blinkDots)"/>
+   <g transform={transpose?'matrix(0 1 1 0 0 0)':undefined}>
    <path className="blinkWalls" d={board.walls} stroke={bolt?"#bcf5ff":"#ffedb6"} strokeWidth="3.6" fill="none" strokeLinecap="round" opacity={hidden?0:1}/>
    {ready&&<g transform={phone?(tall?'translate(-42 103) scale(.7)':'translate(43 -2) scale(.85)'):tall?'translate(-32 300)':'translate(48 16) scale(1.5)'} textAnchor="middle" fontWeight="bold">
     <g transform="translate(285 120)" stroke="#ffedb6" fill="none" strokeWidth="5" strokeLinecap="round">
@@ -238,7 +258,8 @@ export default function Blink({win}){
    </g>}
    <path transform={pos(goal)} d="M0 -14L4 -5 14 -4 7 3 9 13 0 8 -9 13 -7 3 -14 -4 -4 -5Z" fill="#ffda39" stroke="#17151a" strokeWidth="2.2" strokeLinejoin="round"/>
    <g transform={pos(player)}><g key={hits} className={hits?'blinkBump':''}><circle r="12" fill="#fff" stroke="#17151a" strokeWidth="2.5"/><circle cx={(dirs[pressed]?.[0]||0)*3} cy={(dirs[pressed]?.[1]||0)*3} r="7" stroke="#17151a" strokeWidth="2" fill="#7cd7fc"/><circle r="4" fill="#17151a"/><circle cx="2" cy="-2" r="1.8" fill="white"/></g></g>
-  </svg>
+   </g>
+  </svg></div>
   {playing?swipes?null:<div className="blinkKeys">{dirs.map((d,i)=><button key={d[2]} aria-label={d[2]} className={pressed===i?'held':''}
    onPointerDown={e=>{if(e.isPrimary&&e.button===0){e.currentTarget.setPointerCapture(e.pointerId);controls.current?.press(i)}}}
    onPointerUp={()=>controls.current?.release()} onLostPointerCapture={()=>controls.current?.release()} onContextMenu={e=>e.preventDefault()}

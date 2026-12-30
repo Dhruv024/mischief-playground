@@ -22,7 +22,9 @@ export function riverSounds(){
   const [name,rate,gain,duration]=({
    hit:['knock',1,.65],jump:['wave',1.3,.45],splash:['wave',1.82,.32],arm:['eddy',1.5,.31],
    shark:['eddy',.93,.31],kraken:['knock',.6,.65],treasure:['coin',1,.67],sunk:['eddy',.74,.36],
-   river:['water',1,.18]
+   river:['water',1,.18],
+   growl:['eddy',.671,.55,.85],snap:['knock',1.27,.52,.19],
+   cannon:['knock',.52,.77],boom:['wave',.72,.87,.58]
   })[id]||[]
   if(!buffers[name])return
   const source=ctx.createBufferSource(),node=ctx.createGain()

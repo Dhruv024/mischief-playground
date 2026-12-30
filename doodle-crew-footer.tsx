@@ -1,6 +1,9 @@
+import {LetterWeather} from './weather-ink'
 "use client"
 
 import * as React from "react"
+import {StoryArt,storyStyles} from "./crew-props"
+import {createStories} from "./crew-stories"
 
 /**
  * Doodle Crew Footer — a site footer drawn like the last page of a sketchbook.
@@ -300,7 +303,7 @@ type Art = {
   box: { l: number; r: number; t: number; b: number }
   eyes: Eye[]
   seat: Seat
-  body: (hatch: string, flying?: boolean) => React.ReactNode
+  body: (hatch: string, flying?: boolean, stage?: boolean) => React.ReactNode
   front?: () => React.ReactNode
   idle?: string
 }
@@ -336,13 +339,13 @@ const ART: { [k: string]: Art } = {
         <path className="n" d="M-48 -62 C-22 -50 10 -32 49 -26 M-50 -52 C-24 -40 8 -22 49 -16" />
         <rect x="-12" y="-46" width="15" height="13" rx="2.5" transform="rotate(26 -4.5 -39.5)" />
         <path className="brunoRightArm" d="M-46 -60 C-62 -50 -63 -29 -51 -19 C-45 -15 -38 -19 -40 -28 C-43 -36 -40 -46 -36 -52" />
-        <path d="M46 -58 C61 -46 61 -26 51 -18 C45 -14 38 -18 40 -26 C43 -34 41 -44 37 -50" />
-        <path d="M-37 -2 C-41 -14 -23 -19 -16 -7 C-14 0 -26 4 -37 -2 Z" />
-        <path d="M37 -2 C41 -14 23 -19 16 -7 C14 0 26 4 37 -2 Z" />
-        <path className="n thin" d="M-30 -4 l1 -4 M-24 -3 l1 -4 M30 -4 l-1 -4 M24 -3 l-1 -4" />
-        <path className="n" d="M-23 -98 L-9 -96 M6 -98 L20 -100" />
-        <path className="n" d="M-12 -70 C-6 -64 6 -64 12 -71" />
-        <path d="M3 -66.5 L5.5 -60 L8 -67.5 Z" />
+        <path data-role="paw" d="M46 -58 C61 -46 61 -26 51 -18 C45 -14 38 -18 40 -26 C43 -34 41 -44 37 -50" />
+        <path data-role="leftFoot" d="M-37 -2 C-41 -14 -23 -19 -16 -7 C-14 0 -26 4 -37 -2 Z" />
+        <path data-role="rightFoot" d="M37 -2 C41 -14 23 -19 16 -7 C14 0 26 4 37 -2 Z" />
+        <path className="n thin" data-role="leftToes" d="M-30 -4 l1 -4 M-24 -3 l1 -4" /><path className="n thin" data-role="rightToes" d="M30 -4 l-1 -4 M24 -3 l-1 -4" />
+        <path data-role="brows" className="n" d="M-23 -98 L-9 -96 M6 -98 L20 -100" />
+        <g data-role="smile"><path className="n" d="M-12 -70 C-6 -64 6 -64 12 -71" />
+        <path d="M3 -66.5 L5.5 -60 L8 -67.5 Z" /></g>
       </>
     ),
   },
@@ -368,10 +371,10 @@ const ART: { [k: string]: Art } = {
         <circle cx="17" cy="-58" r="4" />
         <circle cx="0" cy="-60" r="17" />
         <path className="n thin" d="M-11 -52 l2 -2 M-8 -52 l2 -2 M8 -52 l2 -2 M11 -52 l2 -2" />
-        <path className="n" d="M-5 -50 C-2 -47 2 -47 5 -50" />
-        <path d="M-15 -70 C-14 -87 14 -87 15 -70 Z" />
+        <path data-role="smile" className="n" d="M-5 -50 C-2 -47 2 -47 5 -50" />
+        <g data-role="hat"><path d="M-15 -70 C-14 -87 14 -87 15 -70 Z" />
         <path d="M-27 -68 C-16 -75 16 -75 27 -68 C18 -63 -18 -63 -27 -68 Z" />
-        <path className="n thick" d="M-14.5 -74 C-6 -77 6 -77 14.5 -74" />
+        <path className="n thick" d="M-14.5 -74 C-6 -77 6 -77 14.5 -74" /></g>
       </>
     ),
   },
@@ -384,17 +387,18 @@ const ART: { [k: string]: Art } = {
       { x: 12, y: -31, r: 4.6, pupil: 2.3, max: 2 },
     ],
     idle: "dcf-peck",
-    body: (hatch,flying) => (
+    body: (hatch,flying,stage) => (
       <>
         <path className="n" d="M-5 0 L-5 -7 M-9 0 L-1 0 M5 0 L5 -7 M1 0 L9 0" />
         <path d="M-17 -16 C-26 -18 -31 -14 -33 -9 C-26 -10 -20 -8 -15 -10 Z" />
         {flying&&<g className="farWing"><path d="M5 -25 Q24 -42 33 -39 Q37 -36 29 -30 Q37 -32 34 -26 Q32 -22 25 -22 Q30 -17 21 -16 L6 -17Z"/></g>}
+        {stage&&<g data-role="flight"><path data-role="farFeathers" d="M5 -25 Q24 -42 33 -39 Q37 -36 29 -30 Q37 -32 34 -26 Q32 -22 25 -22 Q30 -17 21 -16 L6 -17Z"/></g>}
         <path d="M-18 -14 C-20 -30 -10 -40 2 -40 C16 -40 22 -28 20 -16 C18 -6 8 -4 0 -4 C-10 -4 -17 -8 -18 -14 Z" />
         {flying?<g className="nearWing">
           <path d="M-4 -24 C-15 -28 -26 -41 -35 -39 Q-40 -36 -29 -27 Q-41 -31 -36 -23 Q-33 -19 -25 -18 Q-32 -15 -25 -12 Q-11 -8 -4 -17Z"/>
           <path className="n thin" d="M-29 -27L-20 -22 M-25 -18L-18 -17"/>
-        </g>:<path d="M-11 -25 C-3 -26 1 -18 -3 -13 C-9 -12 -15 -17 -11 -25 Z" fill={hatch} />}
-        <path className="o" d="M19 -30 L29 -27 L19 -23 Z" />
+        </g>:<path data-role="folded" d="M-11 -25 C-3 -26 1 -18 -3 -13 C-9 -12 -15 -17 -11 -25 Z" fill={hatch} />}
+        {stage&&<g data-role="flight"><g data-role="feathers"><path d="M-4 -24 C-15 -28 -26 -41 -35 -39 Q-40 -36 -29 -27 Q-41 -31 -36 -23 Q-33 -19 -25 -18 Q-32 -15 -25 -12 Q-11 -8 -4 -17Z"/><path className="n thin" d="M-29 -27L-20 -22 M-25 -18L-18 -17"/></g></g>}<path className="o" d="M19 -30 L29 -27 L19 -23 Z" />
         <path className="a" d="M-3 -38 L4 -59 L12 -37 Z" />
         <path className="n thin" d="M-1 -44 L10 -46 M1 -51 L8 -52" />
         <circle cx="4" cy="-60" r="2.8" />
@@ -446,19 +450,20 @@ const ART: { [k: string]: Art } = {
       { x: 9, y: -44, r: 6.5, pupil: 3.2, max: 3 },
     ],
     idle: "dcf-bob",
-    body: (hatch) => (
+    body: (hatch,_f,stage) => (
       <>
-        <path d="M-23 -14 L-23 -40 C-23 -59 -12 -67 0 -67 C12 -67 23 -59 23 -40 L23 -14 C12 -10 -12 -10 -23 -14 Z" />
+        {stage&&<path className="story-skirt" d="M-23-40C-23-59-12-67 0-67C12-67 23-59 23-40L23-18Q23-6 27 1Q28 14 16 9Q8 4 2 10Q-5 17-9 11Q-13 3-21 8Q-31 10-29 2Q-23-9-23-22Z"/>}
+        <path data-role="peek" d="M-23 -14 L-23 -40 C-23 -59 -12 -67 0 -67 C12 -67 23 -59 23 -40 L23 -14 C12 -10 -12 -10 -23 -14 Z" />
         <path d="M13 -61 C21 -54 23 -46 23 -36 L23 -15 L15 -13 L15 -36 C15 -46 15 -54 13 -61 Z" fill={hatch} stroke="none" />
         <path className="n thin" d="M-16 -56 C-12 -61 -6 -63 -2 -63" />
-        <path className="k" d="M-5 -33 C-3 -27 4 -27 6 -33 Z" />
+        <path data-role="smile" className="k" d="M-5 -33 C-3 -27 4 -27 6 -33 Z" />
         <path className="n thin" d="M-17 -35 l3 -2 M-14 -34 l3 -2 M14 -35 l3 -2 M17 -34 l3 -2" />
       </>
     ),
     front: () => (
       <>
-        <path d="M-25 -32 C-27 -38 -21 -42 -17 -38 C-15 -42 -10 -41 -10 -36 L-11 -30 C-15 -28 -22 -28 -25 -32 Z" />
-        <path d="M25 -32 C27 -38 21 -42 17 -38 C15 -42 10 -41 10 -36 L11 -30 C15 -28 22 -28 25 -32 Z" />
+        <path data-role="booLeft" d="M-25 -32 C-27 -38 -21 -42 -17 -38 C-15 -42 -10 -41 -10 -36 L-11 -30 C-15 -28 -22 -28 -25 -32 Z" />
+        <path data-role="booRight" d="M25 -32 C27 -38 21 -42 17 -38 C15 -42 10 -41 10 -36 L11 -30 C15 -28 22 -28 25 -32 Z" />
       </>
     ),
   },
@@ -474,14 +479,14 @@ const ART: { [k: string]: Art } = {
     body: (hatch) => (
       <>
         <ellipse className="dcf-shadow" cx="0" cy="2" rx="18" ry="3" />
-        <path className="n" d="M-10 -15 L-17 -9 M10 -15 L17 -11" />
+        <path className="n" data-role="stemL" d="M-10 -15 L-17 -9"/><path className="n" data-role="stemR" d="M10 -15 L17 -11"/>
         <path d="M-10 0 C-12 -10 -10 -22 -8 -28 L8 -28 C10 -22 12 -10 10 0 C4 2 -4 2 -10 0 Z" />
         <path d="M5 -27 C9 -20 11 -10 10 0 C8 1 6 1.5 4 1.5 C6 -8 6 -18 2 -27 Z" fill={hatch} stroke="none" />
-        <path className="r" d="M-25 -28 C-27 -45 -12 -55 0 -55 C12 -55 27 -45 25 -28 C14 -23 -14 -23 -25 -28 Z" />
+        <g data-role="cap"><path className="r" d="M-25 -28 C-27 -45 -12 -55 0 -55 C12 -55 27 -45 25 -28 C14 -23 -14 -23 -25 -28 Z" />
         <circle cx="-12" cy="-40" r="4.2" />
         <circle cx="6" cy="-46" r="3.4" />
         <circle cx="15" cy="-34" r="3" />
-        <circle cx="-2" cy="-33" r="2.4" />
+        <circle cx="-2" cy="-33" r="2.4" /></g>
         <path className="n" d="M-2 -10 C-1 -8 1 -8 2 -10" />
       </>
     ),
@@ -634,6 +639,8 @@ export default function DoodleCrewFooter({
   const [talking, setTalking] = React.useState(-1)
   const [hopping, setHopping] = React.useState(-1)
   const talkTimer = React.useRef(0)
+  const stories = React.useRef<ReturnType<typeof createStories> | null>(null)
+  const living = word === "MISCHIEF" && crew === DEFAULT_CREW
 
   // ---- measure the real face, again once late web fonts land ----
   useIso(() => {
@@ -839,6 +846,9 @@ export default function DoodleCrewFooter({
     const coarse = matchMedia("(pointer: coarse)").matches
     const root = rootRef.current
     if (!root) return
+    const director = living && interactive && play && !reduced && svgRef.current ?
+      createStories(svgRef.current, placed, layout, cap, view) : null
+    stories.current = director
     const change = (el: SVGElement, value: string) => {
       if (el.getAttribute("transform") !== value) el.setAttribute("transform", value)
     }
@@ -871,6 +881,8 @@ export default function DoodleCrewFooter({
       // Read geometry before updating SVG attributes. Touch scrolling needs no hit test.
       const point = world && s.inside && interactive ? world.getBoundingClientRect() : null
       if (svg && s.inside && interactive) target = svgPoint(svg, s.px, s.py)
+      const focus = director?.step(dt, target)
+      if (focus) target = focus
       for (let c = 0; c < placed.length; c++) {
         const p = placed[c]
         const g = (s.gaze[c] ||= { x: 0, y: 0, tx: 0, ty: 0, next: 0, blinkAt: t + 1 + hash(c * 3.7) * 3, blink: 0 })
@@ -895,8 +907,9 @@ export default function DoodleCrewFooter({
         const eyes = eyeRefs.current[c] || []
         for (let e = 0; e < p.art.eyes.length; e++) {
           const eye = p.art.eyes[e]
-          const ex = p.x + eye.x * p.scale * p.flip
-          const ey = p.y + eye.y * p.scale
+          const pos = director?.positions[c] || p
+          const ex = pos.x + eye.x * p.scale * pos.flip
+          const ey = pos.y + eye.y * p.scale
           const tx = target ? target.x : g.tx
           const ty = target ? target.y : g.ty
           const o = lookAt(ex, ey, tx, ty, eye.max, 220)
@@ -905,7 +918,7 @@ export default function DoodleCrewFooter({
           const key = "_o" + e
           const prev = (g as unknown as { [k: string]: { x: number; y: number } })[key] || { x: 0, y: 0 }
           const ease = Math.min(1, dt * (target ? 14 : 6))
-          const nx = prev.x + (o.x * p.flip - prev.x) * ease
+          const nx = prev.x + (o.x * pos.flip - prev.x) * ease
           const ny = prev.y + (o.y - prev.y) * ease
           ;(g as unknown as { [k: string]: { x: number; y: number } })[key] = { x: nx, y: ny }
           if (ref.pupil) change(ref.pupil, "translate(" + nx.toFixed(2) + " " + ny.toFixed(2) + ")")
@@ -914,7 +927,7 @@ export default function DoodleCrewFooter({
       }
 
       // doodles
-      if (world && s.floaters.length) {
+      if (world && s.floaters.length && !svg?.hasAttribute("data-story")) {
         const started = play && s.start ? now - s.start > tl.doodles || reduced : false
         if (started) {
           const px = point ? s.px - point.left : NaN
@@ -935,6 +948,7 @@ export default function DoodleCrewFooter({
     // Stop the homepage loop entirely behind the launcher, games and other dialogs.
     const wake = () => {
       if (document.hidden || !s.visible || document.querySelector('dialog[open],.chaos')) {
+        director?.pause()
         cancelAnimationFrame(raf)
         raf = 0
       } else if (!raf) {
@@ -944,10 +958,10 @@ export default function DoodleCrewFooter({
       }
     }
     const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([e]) => {
-      s.visible = e.isIntersecting
+      s.visible = e.isIntersecting && (!director || e.intersectionRatio >= .23)
       wake()
-    })
-    io?.observe(root)
+    }, { threshold: director ? [0,.23] : 0 })
+    io?.observe(director && svgRef.current ? svgRef.current : root)
     const dialogs = new MutationObserver(records => {
       if (records.some(r => r.type === "attributes" || [...r.removedNodes,...r.addedNodes].some(n =>
          n instanceof Element && (n.matches("dialog,.chaos") || n.querySelector("dialog,.chaos"))))) wake()
@@ -956,13 +970,15 @@ export default function DoodleCrewFooter({
     document.addEventListener("visibilitychange",wake)
     wake()
     return () => {
+      director?.destroy()
+      stories.current = null
       dialogs.disconnect()
       io?.disconnect()
       cancelAnimationFrame(raf)
       document.removeEventListener("visibilitychange",wake)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placed, play, reduced, interactive, uid, tl.doodles])
+  }, [placed, play, reduced, interactive, uid, tl.doodles, living])
 
   React.useEffect(() => () => window.clearTimeout(talkTimer.current), [])
 
@@ -999,6 +1015,7 @@ export default function DoodleCrewFooter({
   }, [asleep])
   const poke = (c: number) => {
     if (!interactive) return
+    const cue = stories.current?.request(c)
     window.dispatchEvent(new CustomEvent("meet",{detail:c}));setTalking(c)
     setHopping(-1)
     if (asleep) setWhisper(n => (n + 1) % hush.length)
@@ -1007,7 +1024,7 @@ export default function DoodleCrewFooter({
     talkTimer.current = window.setTimeout(() => {
       setTalking(-1)
       setHopping(-1)
-    }, 2600)
+    }, cue ? 930 : 2600)
   }
 
   const popDoodle = (k: number) => {
@@ -1037,13 +1054,16 @@ export default function DoodleCrewFooter({
   const pct = (v: number, base: number, span: number) => (((v - base) / span) * 100).toFixed(3) + "%"
 
   const renderCrew = (p: (typeof placed)[number], part: "body" | "front") => (
-    <g data-actor={p.m.name} key={p.i + part} transform={"translate(" + p.x.toFixed(2) + " " + p.y.toFixed(2) + ") scale(" + (p.scale * p.flip).toFixed(4) + " " + p.scale.toFixed(4) + ")"}>
+    <g data-actor={p.m.name} data-part={part} key={p.i + part} transform={"translate(" + p.x.toFixed(2) + " " + p.y.toFixed(2) + ") scale(" + (p.scale * p.flip).toFixed(4) + " " + p.scale.toFixed(4) + ")"}>
       <g className={"dcf-arrive dcf-arrive-" + p.seat} style={{ "--d": tl.member(p.i) + "ms" } as React.CSSProperties}>
         <g className={"dcf-hopper" + (hopping === p.i ? " is-hop" : "")}>
           <g className={"dcf-art" + (p.art.idle ? " " + p.art.idle : "")} style={{ "--i": p.i } as React.CSSProperties}>
             {part === "body" ? (
               <>
-                {p.art.body(hatch)}
+                {p.art.body(hatch, false, living)}
+                {living && p.i===0 && <g data-role="gasp"><ellipse className="k" cy="-67" rx="6" ry="8"/><path d="M-4-64q4-4 8 0q-4 8-8 0" fill="#ff7975" stroke="none"/></g>}
+                {living && p.i===3 && <ellipse data-role="gasp" className="k" cy="-49" rx="2.6" ry="3.2"/>}
+                {living && p.i===4 && <g><ellipse className="k" data-role="gasp" cy="-30" rx="8" ry="6"/><path className="story-blush" stroke="#ff6d79" strokeWidth="3" d="M-17-35h4m1 0h1M12-35h5"/></g>}
                 <Lids art={p.art}/><g className="awake">{p.art.eyes.map((eye, e) => (
                   <g
                     key={e}
@@ -1083,7 +1103,7 @@ export default function DoodleCrewFooter({
       onPointerDown={onPointerMove}
       onPointerLeave={onPointerLeave}
     >
-      <style>{CSS}</style>
+      <style>{CSS}{living ? storyStyles : ""}</style>
 
       <div className="dcf-top dcf-rise" style={{ "--d": "0ms" } as React.CSSProperties}>
         <div className="dcf-brand">
@@ -1167,11 +1187,11 @@ export default function DoodleCrewFooter({
             {chars.map((c, i) =>
               c === " " ? null : (
                 <g key={i} className="dcf-letter" style={{ "--d": tl.letter(i) + "ms", "--r": ((hash(i * 2.3) - 0.5) * 9).toFixed(2) + "deg" } as React.CSSProperties}>
-                  <g className="dcf-glyph">
+                  <g className="cue-letter"><g className="dcf-glyph">
                     <text className="dcf-word-letter" x={layout.x[i]} y={0} fontSize={FONT_SIZE} fontWeight={900} style={{ fontFamily }} filter={"url(#" + uid + "-ink)"}>
                       {c}
                     </text>
-                  </g>
+                  </g></g>
                   <path
                     className="dcf-dust"
                     d={
@@ -1182,24 +1202,27 @@ export default function DoodleCrewFooter({
               ),
             )}
 
+            {living && <LetterWeather placed={placed} layout={layout} cap={cap}/>}
             <g ref={(el) => void (crewLayerRefs.current[1] = el)}>
               {placed.filter((p) => p.seat === "behind").map((p) => renderCrew(p, "front"))}
               {placed.filter((p) => p.seat !== "behind").map((p) => renderCrew(p, "body"))}
             </g>
 
+            {living && <StoryArt/>}
             {interactive &&
               placed.map((p) => {
                 const bx = p.flip > 0 ? [p.art.box.l, p.art.box.r] : [-p.art.box.r, -p.art.box.l]
-                const top = p.seat === "behind" ? p.art.box.t : p.art.box.t
+                const top = p.art.box.t
+                const pad = living ? 11 : 0
                 const bottom = p.seat === "behind" ? -30 : p.art.box.b
                 return (
                   <rect
                     key={"hit" + p.i}
                     className="dcf-hit"
-                    x={p.x + bx[0] * p.scale}
-                    y={p.y + top * p.scale}
-                    width={(bx[1] - bx[0]) * p.scale}
-                    height={(bottom - top) * p.scale}
+                    x={p.x + bx[0] * p.scale - pad}
+                    y={p.y + top * p.scale - pad}
+                    width={(bx[1] - bx[0]) * p.scale + pad * 2}
+                    height={(bottom - top) * p.scale + pad * 2}
                     rx={12}
                     role="button"
                     tabIndex={0}

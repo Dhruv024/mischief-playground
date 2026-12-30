@@ -34,6 +34,7 @@ const designs=[
  ['Wish Keeper',5,50,52,sky,'M44 47Q14 10 5 32Q10 68 44 69M56 47Q86 10 95 32Q90 68 56 69',pink,'M50 12L63 37L88 40L70 61L75 87L50 75L25 87L30 61L12 40L37 37Z',gold,'M29 11Q50 1 71 11Q50 20 29 11Z']
 ]
 const pack=['Daily prize',1,null,0,null,23,'#d4b4ff']
+export const stickerLabel=i=>designs[i].slice(0,2)
 export function ownedStickers(w){return designs.flatMap((_,i)=>Array.isArray(w.stickerIds)&&w.stickerIds.includes(i)?[i]:[])}
 export const total=designs.length+10
 export function Art({i}){

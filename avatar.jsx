@@ -84,7 +84,7 @@ export function Figure({value,mini=false,pose='idle',look={}}){
  {!mini&&<ellipse cx="100" cy="233" rx="60" ry="7" stroke="none" fill="#231f251f"/>}
  <Body i={0} ink={out.skin||(v[0]===3?'#ffddb9':white)} outfit={{...garments(v),...out}}><Face v={v} out={out}/></Body></svg>
 }
-export function Studio({wardrobe,initial,save,look={}}){
+export function Studio({settings,wardrobe,initial,save,look={}}){
  const [v,set]=useState(()=>full(initial)),[tab,choose]=useState(0),[pose,act]=useState('idle')
  const [extras,wear]=useState(look)
  const mapping=[null,null,null,'top','bottom','shoe','hat','eyes','neck','wrist',null,'back']
@@ -98,7 +98,7 @@ export function Studio({wardrobe,initial,save,look={}}){
  </div>
  <div className="rail"><div className="studioTabs">{groups.map(([n],j)=><button key={n} aria-pressed={j===tab} onClick={()=>choose(j)}>{n}</button>)}</div>
  {groups[tab].slice(1).map(k=><fieldset key={k}><legend>{slots[k][0]}</legend>{slots[k].slice(1).map((name,j)=><button key={name} aria-pressed={!extras[mapping[k]]&&v[k]===j} onClick={()=>update(k,j)}>{[1,3,4,5].includes(k)&&<i style={{background:({1:paper,3:[blue,cream,lilac,"#619de1",red,white],4:[ink,"#a8bb83",pink,"#515d9d",red],5:[white,red,"#b07b46",pink,"transparent"]})[k][j]}}/>}{k===2&&j<6&&<Icon kind={marks[j]} size={17}/>}{name}</button>)}</fieldset>)}</div>
- <div className="studioActions"><button className="toWard" onClick={wardrobe}>Wardrobe</button><button className="pill dark" onClick={()=>save(v,extras)}>Save avatar</button><small>Saved on this device</small></div>
+ <div className="studioActions"><button className="toWard" onClick={wardrobe}>Wardrobe</button>{settings}<button className="pill dark" onClick={()=>save(v,extras)}>Save avatar</button><small>Saved on this device</small></div>
  </div>
 }
 

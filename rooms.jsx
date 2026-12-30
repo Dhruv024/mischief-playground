@@ -8,7 +8,12 @@ function chime(i){
 }
 const intros=['Stack my lunch from the bottom up.','Listen, then tap the notes in order.','Water each sprout twice to grow mushrooms.','Connect the stars in number order.','Find me under one of the sheets!','Pick three stepping stones. Watch the tide!']
 const finished=['That belongs in a sandwich museum.','You speak fluent bird!','Three more fun guys for the garden.','A new constellation! I call it The Sock.','Eek! You found my hiding spot.','Dry paws all the way home.']
-export function Room({i,Pal,back,complete,paid}){
+const Treehouse=React.lazy(()=>import('./pip').then(mod=>({default:mod.Treehouse})))
+export function Room(props){
+ if(props.i===1)return <React.Suspense fallback={<p>Climbing the tree…</p>}><Treehouse {...props} melody={<RoomPuzzle {...props}/>}/></React.Suspense>
+ return <RoomPuzzle {...props}/>
+}
+function RoomPuzzle({i,Pal,back,complete,paid}){
  const playTime=useGameTime()
  const [n,set]=useState(0),[garden,grow]=useState([0,0,0]),[lit,flash]=useState(-1),[text,say]=useState(''),[end,finish]=useState(false),[pattern,shuffle]=useState(()=>Array.from({length:4},()=>Math.floor(Math.random()*3))),[playing,play]=useState(false)
  const timers=useRef([])
