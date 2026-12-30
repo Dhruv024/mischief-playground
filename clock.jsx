@@ -51,7 +51,7 @@ export function useClock(){
  },[])
  const d=new Date(now),mins=(d.getHours()*60+d.getMinutes()+delta+1440)%1440
  const time=[Math.floor(mins/60),mins%60].map(v=>String(v).padStart(2,'0')).join(':')
- const phase=mins<330||mins>=1140?'night':mins<420?'sunrise':mins>=1050?'sunset':'day'
+ const phase=mins<330||mins>=1140?'night':'day'
  useLayoutEffect(()=>{document.documentElement.dataset.phase=phase},[phase])
  function set(t){let v=((Math.round(t)%1440)+1440)%1440;update(v);try{localStorage['mischief-playground:v1:clock']=v}catch{}}
  return {time,phase,delta,set,zone:-d.getTimezoneOffset()}
@@ -72,7 +72,7 @@ export function Earth({clock:{time,phase,delta,set,zone}}){
  <div className="orbit"><canvas width="480" height="480" ref={surface} tabIndex={0} role="slider" aria-label="Rotate Earth to change time" aria-valuemin="0" aria-valuemax="1439" aria-valuenow={delta} aria-valuetext={time}
  onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current={pitch,y:e.clientY,x:e.clientX,id:e.pointerId,offset:delta,width:e.currentTarget.clientWidth}}}
  onPointerMove={change} onLostPointerCapture={()=>drag.current=null}
- onKeyDown={e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();tilt(pitch+(e.key==='ArrowDown'?1:-1)*Math.PI/8)}if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();set(delta+(e.key==='ArrowRight'?60:-60))}}}/>
+ onKeyDown={e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();tilt(pitch+(e.key==='ArrowDown'?1:-1)*Math.PI/8)}if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();set(delta+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?1:60))}}}/>
  </div>
  <p>Drag in any direction. Spin sideways to change time.</p>
  <div className="row"><button className="pill" onClick={()=>set(delta-60)}>−1h</button><button className="pill dark" onClick={()=>{set(0);tilt(0)}}>Reset to local</button><button className="pill" onClick={()=>set(delta+60)}>+1h</button></div>

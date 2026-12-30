@@ -41,8 +41,116 @@ export const touchGames = navigator.userAgentData?.mobile === true ||
  /Android|iPhone|iPad|iPod|Mobile|Silk\//i.test(navigator.userAgent) ||
  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) ||
  (matchMedia('(pointer: coarse) and (hover: none)').matches && !matchMedia('(any-pointer: fine)').matches)
+// Phones can start upright and rotate without remounting the current round.
 const upright=matchMedia('(orientation: portrait)')
-function TurnGuide({exit,started}){
+function ExpandGame({host,chaos}){
+ const [hint,explain]=useState(true),[expanded,show]=useState(false)
+ const owned=useRef(false)
+ useLayoutEffect(()=>{
+  const hide=()=>explain(false)
+  const timer=setTimeout(hide,2900)
+  document.addEventListener('pointerdown',hide,{capture:true,once:true})
+  const target=chaos?document.querySelector('.chaos'):host.current
+  const sync=()=>{
+   if(!owned.current)return
+   if(!(document.fullscreenElement||document.webkitFullscreenElement)){
+    owned.current=false;show(false)
+   }
+  }
+  document.addEventListener('fullscreenchange',sync)
+  document.addEventListener('webkitfullscreenchange',sync)
+  return ()=>{
+   clearTimeout(timer)
+   document.removeEventListener('pointerdown',hide,true)
+   document.removeEventListener('fullscreenchange',sync)
+   document.removeEventListener('webkitfullscreenchange',sync)
+   if(owned.current)leaveNative()
+   target?.removeAttribute('data-expanded')
+  }
+ },[])
+ async function leaveNative(){
+  const leave=document.exitFullscreen||document.webkitExitFullscreen
+  if((document.fullscreenElement||document.webkitFullscreenElement)&&leave){
+   try{await leave.call(document)}catch{}
+  }
+ }
+ useLayoutEffect(()=>{
+  const el=chaos?document.querySelector('.chaos'):host.current
+  el?.toggleAttribute('data-expanded',expanded)
+ },[expanded])
+ async function toggle(){
+  explain(false)
+  if(expanded){
+   if(owned.current)await leaveNative()
+   owned.current=false;show(false);return
+  }
+  // Browsers disallow fullscreen on a dialog itself. Keep it in the top layer.
+  const root=document.documentElement
+  const request=root.requestFullscreen||root.webkitRequestFullscreen
+  show(true)
+  if(!request||document.fullscreenElement||document.webkitFullscreenElement)return
+  try{
+   owned.current=true
+   await request.call(root)
+   if(!chaos&&!host.current)await leaveNative()
+  }catch{owned.current=false} // Use the available viewport on browsers without native fullscreen.
+ }
+ return <div className={'gameExpand'+(chaos?' chaosExpand':'')+(hint?' pointHere':'')} data-no-lens="">
+  {hint&&<span aria-hidden="true">Try fullscreen <b>↗</b></span>}
+  <button type="button" aria-label={expanded?'Exit fullscreen':'Fullscreen'} aria-pressed={expanded} onClick={toggle}>
+   <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true">
+    <path d={expanded?'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6':'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'}/>
+   </svg>
+  </button>
+ </div>
+}
+
+// Measure only when the game, controls or viewport change. Never poll during play.
+function useFitControls(enabled,host,version){
+ useLayoutEffect(()=>{
+  const el=host?.current,article=el?.querySelector(':scope > article')
+  if(!enabled||!article||el.matches('.blinkDialog,.booDialog'))return
+  let frame
+  function fit(){
+   if(!el.open)return
+   const style=getComputedStyle(el)
+   const h=parseFloat(style.maxHeight)||innerHeight
+   const available=Math.min(h,window.visualViewport?.height||innerHeight)-8-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)
+   const width=el.clientWidth
+   const scale=Math.min(1,available/Math.max(1,article.offsetHeight))
+   const zoom=scale<.997?Math.max(.45,Math.floor(scale*1000)/1000):1
+   const w=zoom===1?'':width+'px'
+   if(article.style.width!==w)article.style.width=w
+   if(article.style.zoom!==(zoom===1?'':String(zoom)))article.style.zoom=zoom===1?'':String(zoom)
+  }
+  const queue=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(fit)}
+  const observer=new ResizeObserver(queue)
+  observer.observe(el);observer.observe(article)
+  window.addEventListener('resize',queue)
+  window.visualViewport?.addEventListener('resize',queue)
+  queue()
+  return ()=>{
+   observer.disconnect();cancelAnimationFrame(frame)
+   window.removeEventListener('resize',queue)
+   window.visualViewport?.removeEventListener('resize',queue)
+   article.style.zoom='';article.style.width=''
+  }
+ },[enabled,host,version])
+}
+
+let desktopTipSeen=false
+export function desktopTip(notify){
+ if(!touchGames||desktopTipSeen)return
+ const key='mischief:desktop-tip:v1'
+ try{
+  if(localStorage.getItem(key))return
+  localStorage.setItem(key,'1')
+ }catch{}
+ desktopTipSeen=true
+ notify('Use Desktop for best experience')
+}
+
+function TurnGuide({start,exit}){
  return <div className="turnPaper">
   <svg viewBox="0 0 230 164" fill="none" stroke="#201921" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
    <ellipse cx="115" cy="147" rx="51" ry="5" fill="#26182220" stroke="none"/>
@@ -60,16 +168,16 @@ function TurnGuide({exit,started}){
     </g>
    </g>
   </svg>
-  <h2>Turn your device<span>!</span></h2>
-  <p>{started?'Your game is paused. Rotate back to landscape to continue.':'Rotate to landscape to play.'}</p>
-  <small>Stuck? Turn on auto-rotate or switch off rotation lock.</small>
-  <button className="pill" onClick={exit}>← Leave game</button>
+  <h2>Ready to play<span>?</span></h2>
+  <p>Play upright or turn your device for a wider view.</p>
+  <button className="pill" autoFocus onClick={start}>Start ▶</button>
+  <button className="turnDismiss" aria-label="Close" onClick={exit}>×</button>
  </div>
 }
 function TurnOverlay({children,exit}){
  const card=useRef()
  useLayoutEffect(()=>{const el=card.current;el.showModal();return()=>el.close()},[])
- return createPortal(<dialog className="turnFrame" aria-label="Rotate to play" ref={card} onCancel={e=>{e.preventDefault();exit()}}>{children}</dialog>,document.body)
+ return createPortal(<dialog className="turnFrame" aria-label="Start game" ref={card} onCancel={e=>{e.preventDefault();exit()}}>{children}</dialog>,document.body)
 }
 
 function PauseCard({resume,restart,exit}){
@@ -96,31 +204,18 @@ function PauseCard({resume,restart,exit}){
 function guardRepeat(e){if(e.key==='Escape'&&e.repeat)e.preventDefault()}
 const playable=new Set([0,1,2,3,4,5,7,8,10,11,12,13,14,15,19,23,24,25,'chaos','drawing'])
 
+export const touchPlay=page=>touchGames&&playable.has(page)&&page!==5&&page!=='drawing'
 export function GameDialog({page,host,exit,children,...props}){
  const [paused,setPaused]=useState(false)
  const [session,reset]=useState(makeClock)
  const [version,remount]=useState(0)
  const chaos=page==='chaos'
- const gated=touchGames&&playable.has(page)&&page!=='drawing'
- const [blocked,block]=useState(()=>gated&&upright.matches)
- const started=useRef(!blocked)
- const waiting=blocked&&!started.current
- useLayoutEffect(()=>{
-  if(!gated)return
-  const sync=()=>block(upright.matches)
-  upright.addEventListener('change',sync)
-  sync()
-  return ()=>upright.removeEventListener('change',sync)
- },[gated])
- useLayoutEffect(()=>{
-  if(!gated)return
-  if(!blocked){started.current=true;session.pause(paused);return}
-  if(!started.current)return
-  session.pause(true)
-  const native=host?.current?.querySelector('[data-game-pause]')
-  if(native&&!native.disabled&&!/resume/i.test(native.getAttribute('aria-label')||native.textContent))native.click()
- },[blocked,gated,paused,session])
- const guide=blocked?<TurnGuide started={!waiting} exit={exit}/>:null
+ const game=playable.has(page)&&page!=='drawing'&&page!==5
+ const mobile=touchPlay(page)
+ const [waiting,wait]=useState(()=>mobile&&upright.matches)
+ const guide=waiting?<TurnGuide start={()=>wait(false)} exit={exit}/>:null
+ useFitControls(mobile&&!waiting&&!chaos,host,version)
+ const expand=mobile&&!waiting?<ExpandGame host={host} chaos={chaos}/>:null
 
  useLayoutEffect(()=>()=>session.dispose(),[session])
  function toggle(on){session.pause(on);setPaused(on)}
@@ -128,7 +223,7 @@ export function GameDialog({page,host,exit,children,...props}){
   setPaused(false);reset(makeClock());remount(n=>n+1)
  }
  function menu(e){
-  if(blocked){e.preventDefault();exit();return}
+  if(waiting){e.preventDefault();exit();return}
   if(!playable.has(page)){exit();return}
   // The launch splash can still be dismissed until the player starts a drawing.
   if(page==='drawing'&&!host.current.querySelector('mischief-hero')?.shadowRoot?.querySelector('[data-mode="draw"],[data-mode="alive"]'))return
@@ -144,20 +239,25 @@ export function GameDialog({page,host,exit,children,...props}){
   if(!playable.has(page))return
   function key(e){
    if(e.key!=='Escape'||e.isComposing)return
+   // Let the topmost Settings or weather dialog handle its own Escape.
+   if(page===5&&e.target.closest?.('dialog')!==host.current)return
    if(!chaos&&!host.current?.open)return
    if(e.repeat){e.preventDefault();return}
-   if(blocked){e.preventDefault();e.stopPropagation();exit();return}
+   if(waiting){e.preventDefault();e.stopPropagation();exit();return}
    if(paused){e.preventDefault();toggle(false)}
    else menu(e)
    if(e.defaultPrevented)e.stopPropagation()
   }
   window.addEventListener('keydown',key,true)
   return ()=>window.removeEventListener('keydown',key,true)
- },[page,paused,session,host,blocked])
+ },[page,paused,session,host,waiting])
  const content=<React.Fragment key={version}>{children}</React.Fragment>
  return <Time.Provider value={session}>
-  {chaos?(waiting?null:content):<dialog {...props} className={waiting?'turnFrame':props.className} ref={host} data-stopped={paused||undefined} onKeyDown={guardRepeat} onCancel={menu}>{waiting?guide:content}</dialog>}
-  {blocked&&(chaos||!waiting)&&<TurnOverlay exit={exit}>{guide}</TurnOverlay>}
-  {paused&&!blocked&&<PauseCard resume={()=>toggle(false)} restart={page==='drawing'?null:restart} exit={exit}/>}
+  {chaos?(waiting?<TurnOverlay exit={exit}>{guide}</TurnOverlay>:<>{content}{expand}</>):<dialog {...props}
+   data-game={game?page:undefined} data-mobile-game={mobile&&!waiting?'':undefined}
+   className={waiting?'turnFrame':props.className} ref={host} data-stopped={paused||undefined}
+   onKeyDown={guardRepeat} onCancel={menu}>{waiting?guide:<>{content}{expand}
+   {mobile&&page!==14&&<button className="gameDismiss" aria-label="Close" data-no-lens="" onClick={exit}>×</button>}</>}</dialog>}
+  {paused&&!waiting&&<PauseCard resume={()=>toggle(false)} restart={page==='drawing'?null:restart} exit={exit}/>}
  </Time.Provider>
 }

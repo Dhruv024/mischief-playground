@@ -1,3 +1,5 @@
+import {LocalWeather} from './weather-live'
+import {desktopTip} from './game-menu'
 import React,{useState,useEffect,useRef} from 'react'
 import {getDraft,saveDraft,pathFor,palette} from './weird-draft'
 import {hasSound,setSound,watchSound} from './sound'
@@ -54,6 +56,7 @@ export function LocalSettings(){
   <path d={on?'M29 16q6 6 0 11m5-17q11 12 0 23':'M30 16l10 11m0-11L30 27'}/></svg></span>
   <div><strong>Website sound</strong><small>{on?'Music, games and sound effects':'All Mischief sounds are muted'}</small></div>
   <button className="prefSwitch" role="switch" aria-label="Website sound" aria-checked={on} onClick={()=>setSound(!on)}>{on?'On':'Off'}</button></div>
+  <LocalWeather/>
   <div className="prefVersion">✦　Saved on this device　✦</div>
  </div>
 }
@@ -74,6 +77,12 @@ function readBook(){
  return []
 }
 export function LocalBoard(){
+ const [tip,notify]=useState('')
+ useEffect(()=>{
+  if(!tip)return
+  const timer=setTimeout(()=>notify(''),2200)
+  return ()=>clearTimeout(timer)
+ },[tip])
  const panel=useRef(null)
  const [tab,view]=useState(null),[name,rename]=useState(''),[items,set]=useState([]),[error,tell]=useState('')
  const [now,time]=useState(Date.now)
@@ -96,7 +105,7 @@ export function LocalBoard(){
   window.addEventListener('storage',refresh)
   return ()=>{clearInterval(timer);window.removeEventListener('storage',refresh)}
  },[tab])
- if(!tab)return null
+ if(!tab)return tip?<aside role="status">{tip}</aside>:null
  const mins=Math.ceil((weekLength-(now+offset)%weekLength)/60000)
  function store(entries){
   try{localStorage.setItem(storageKey,JSON.stringify({week:week(),entries}));set(entries);tell('');return true}
@@ -117,7 +126,7 @@ export function LocalBoard(){
   entries[index].liked=!entries[index].liked
   store(entries)
  }
- return <dialog ref={panel} className="localGallery" aria-label="Weird Week" onClose={()=>view(null)}>
+ return <dialog ref={panel} className="localGallery" aria-label="Weird Week" onClose={()=>{view(null);desktopTip(notify)}}>
   <section className="ww wrap">
    <div className="wwLine"><span>Ends in {Math.floor(mins/60)}h {mins%60}m</span>
    <button className="pill" aria-label="Close leaderboard" onClick={()=>panel.current.close()}>Close ×</button></div>
